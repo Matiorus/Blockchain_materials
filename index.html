@@ -1,0 +1,3439 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web3 & Blockchain Studio — Zintegrowana Platforma Edukacyjna i Symulator</title>
+    <style>
+        /* ==========================================================================
+           1. ZMIENNE CSS I PALETA KOLORÓW (MOTYW INŻYNIERYJNY / REMIX IDE DARK)
+           ========================================================================== */
+        :root {
+            --bg-app: #080c14;
+            --bg-panel: #0f1624;
+            --bg-card: #151e30;
+            --bg-editor: #0a0f1a;
+            --bg-input: #070b12;
+            --bg-hover: #1c2840;
+
+            --border-subtle: #202d47;
+            --border-bright: #344973;
+
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --accent-emerald: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-purple: #8b5cf6;
+
+            /* Kolory EVM Remix IDE */
+            --evm-call: #3b82f6;
+            --evm-call-bg: rgba(59, 130, 246, 0.16);
+            --evm-call-border: rgba(59, 130, 246, 0.45);
+            --evm-transact: #f59e0b;
+            --evm-transact-bg: rgba(245, 158, 11, 0.16);
+            --evm-transact-border: rgba(245, 158, 11, 0.45);
+            --evm-payable: #ef4444;
+            --evm-payable-bg: rgba(239, 68, 68, 0.16);
+            --evm-payable-border: rgba(239, 68, 68, 0.45);
+
+            /* Podświetlanie składni Solidity */
+            --syn-keyword: #c678dd;
+            --syn-type: #56b6c2;
+            --syn-modifier: #e5c07b;
+            --syn-string: #98c379;
+            --syn-number: #d19a66;
+            --syn-comment: #5c6370;
+
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, Monaco, monospace;
+
+            --radius-lg: 12px;
+            --radius-md: 8px;
+            --radius-sm: 6px;
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ==========================================================================
+           2. RESET I UKŁAD PODSTAWOWY
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-app);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #243352;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #364c78;
+        }
+
+        /* ==========================================================================
+           3. NAGŁÓWEK I GÓRNA NAWIGACJA (4 ZAKŁADKI)
+           ========================================================================== */
+        header {
+            background: linear-gradient(180deg, #0c1220 0%, var(--bg-panel) 100%);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0.75rem 1.4rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .header-container {
+            max-width: 1780px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.35);
+            flex-shrink: 0;
+        }
+
+        .brand-title h1 {
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-title p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .main-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            background: var(--bg-input);
+            padding: 0.35rem;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .nav-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.52rem 0.95rem;
+            border-radius: var(--radius-md);
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: var(--font-sans);
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .nav-tab:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(139, 92, 246, 0.18));
+            color: #ffffff;
+            border-color: rgba(59, 130, 246, 0.55);
+            box-shadow: 0 2px 12px rgba(59, 130, 246, 0.25);
+        }
+
+        .nav-num {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            padding: 0.08rem 0.38rem;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #93c5fd;
+        }
+
+        /* ==========================================================================
+           4. KONTENER WIDOKÓW I WSPÓLNE KOMPONENTY UI
+           ========================================================================== */
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 1780px;
+            margin: 0 auto;
+            padding: 1.2rem 1.4rem 2.2rem 1.4rem;
+        }
+
+        .tab-view {
+            display: none;
+            animation: fadeIn 0.22s ease;
+        }
+
+        .tab-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+        }
+
+        .panel-header {
+            padding: 0.85rem 1.15rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .panel-title {
+            font-size: 0.88rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .badge-mono {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            padding: 0.16rem 0.5rem;
+            border-radius: 5px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+        }
+
+        .toolbar-bar {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 0.85rem 1.15rem;
+            margin-bottom: 1.15rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .toolbar-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.42rem;
+            padding: 0.48rem 0.9rem;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-sans);
+            font-size: 0.8rem;
+            font-weight: 700;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .btn:active { transform: scale(0.97); }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #ffffff;
+            box-shadow: 0 3px 12px rgba(59, 130, 246, 0.3);
+        }
+        .btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
+
+        .btn-emerald {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            box-shadow: 0 3px 12px rgba(16, 185, 129, 0.3);
+        }
+        .btn-emerald:hover:not(:disabled) { filter: brightness(1.08); }
+
+        .btn-amber {
+            background: rgba(245, 158, 11, 0.16);
+            color: #fcd34d;
+            border-color: rgba(245, 158, 11, 0.45);
+        }
+        .btn-amber:hover:not(:disabled) { background: rgba(245, 158, 11, 0.26); }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.16);
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.45);
+        }
+        .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.28); }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border-color: var(--border-subtle);
+        }
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--bg-hover);
+            border-color: var(--border-bright);
+        }
+
+        .btn-secondary.active-pill {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: #3b82f6;
+            color: #93c5fd;
+        }
+
+        .select-dark, .input-dark {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            padding: 0.45rem 0.65rem;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            outline: none;
+        }
+
+        .select-dark:focus, .input-dark:focus { border-color: #3b82f6; }
+
+        .hidden { display: none !important; }
+
+        /* ==========================================================================
+           5. ZAKŁADKA 01: ŁAŃCUCH BLOKÓW & PROOF OF WORK (SHA-256)
+           ========================================================================== */
+        .chain-scroll-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.15rem;
+            align-items: stretch;
+        }
+
+        .block-card {
+            flex: 1 1 320px;
+            max-width: 390px;
+            background: var(--bg-panel);
+            border: 2px solid rgba(16, 185, 129, 0.45);
+            border-radius: var(--radius-lg);
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            transition: var(--transition);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        }
+
+        .block-card.invalid {
+            border-color: rgba(239, 68, 68, 0.75);
+            background: linear-gradient(180deg, rgba(239, 68, 68, 0.1) 0%, var(--bg-panel) 45%);
+            box-shadow: 0 0 22px rgba(239, 68, 68, 0.2);
+        }
+
+        .block-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .block-badge-status {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 0.15rem 0.5rem;
+            border-radius: 999px;
+        }
+
+        .block-badge-status.valid {
+            background: rgba(16, 185, 129, 0.16);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+
+        .block-badge-status.invalid {
+            background: rgba(239, 68, 68, 0.18);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.45);
+        }
+
+        .field-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.22rem;
+        }
+
+        .field-row label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+        }
+
+        .block-textarea {
+            width: 100%;
+            min-height: 60px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            padding: 0.48rem 0.6rem;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            resize: vertical;
+            outline: none;
+        }
+
+        .block-textarea:focus { border-color: #3b82f6; }
+
+        .hash-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 0.4rem 0.55rem;
+            font-family: var(--font-mono);
+            font-size: 0.71rem;
+            word-break: break-all;
+            color: #93c5fd;
+        }
+
+        .hash-box.valid-hash { color: #34d399; }
+        .hash-box.invalid-hash { color: #fca5a5; }
+
+        .p2p-nodes-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        @media (max-width: 1180px) {
+            .p2p-nodes-grid { grid-template-columns: 1fr; }
+        }
+
+        .peer-column {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .peer-column.consensus-ok { border-color: rgba(16, 185, 129, 0.5); }
+        .peer-column.consensus-fork { border-color: rgba(239, 68, 68, 0.6); }
+
+        /* ==========================================================================
+           6. ZAKŁADKA 02: KONSENSUS PROOF OF STAKE (PoS)
+           ========================================================================== */
+        .pos-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 1.15rem;
+        }
+
+        @media (max-width: 1100px) {
+            .pos-grid { grid-template-columns: 1fr; }
+        }
+
+        .stake-bar-track {
+            width: 100%;
+            height: 22px;
+            background: var(--bg-input);
+            border-radius: 999px;
+            overflow: hidden;
+            display: flex;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .stake-bar-seg {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: #080c14;
+            transition: width 0.35s ease;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .validator-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 0.75rem 0.9rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.65rem;
+            transition: var(--transition);
+        }
+
+        .validator-card.elected {
+            border-color: #10b981;
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.25);
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.14), var(--bg-card));
+        }
+
+        .validator-card.slashed {
+            border-color: #ef4444;
+            box-shadow: 0 0 18px rgba(239, 68, 68, 0.3);
+            background: linear-gradient(90deg, rgba(239, 68, 68, 0.16), var(--bg-card));
+            opacity: 0.85;
+        }
+
+        .pos-blocks-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            max-height: 460px;
+            overflow-y: auto;
+            padding: 0.9rem;
+        }
+
+        .pos-block-item {
+            background: var(--bg-card);
+            border-left: 4px solid #10b981;
+            border-radius: var(--radius-sm);
+            padding: 0.65rem 0.85rem;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .pos-block-item.slashed-block {
+            border-left-color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        /* ==========================================================================
+           7. ZAKŁADKA 03: WARSTWY BLOCKCHAIN (L0-L3 + OSI) & TOPOLOGIE P2P (SVG)
+           ========================================================================== */
+        .layers-split {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 1.15rem;
+        }
+
+        @media (max-width: 1120px) {
+            .layers-split { grid-template-columns: 1fr; }
+        }
+
+        .layer-stack-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 0.9rem 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .layer-stack-item:hover {
+            border-color: var(--border-bright);
+            background: var(--bg-hover);
+        }
+
+        .layer-stack-item.active {
+            border-color: #3b82f6;
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.18), var(--bg-card));
+            box-shadow: 0 4px 18px rgba(59, 130, 246, 0.2);
+        }
+
+        .layer-stack-item.packet-highlight {
+            border-color: #10b981;
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.4);
+            transform: scale(1.01);
+        }
+
+        .topology-layout {
+            display: grid;
+            grid-template-columns: 1.45fr 1fr;
+            gap: 1.15rem;
+        }
+
+        @media (max-width: 1150px) {
+            .topology-layout { grid-template-columns: 1fr; }
+        }
+
+        .svg-canvas-box {
+            background: radial-gradient(circle at center, #0e1629 0%, #070b13 100%);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #p2p-svg {
+            width: 100%;
+            height: 440px;
+            display: block;
+        }
+
+        .console-box {
+            background: #05080f;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 0.7rem 0.85rem;
+            height: 220px;
+            overflow-y: auto;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.42rem;
+        }
+
+        /* ==========================================================================
+           8. ZAKŁADKA 04: KURS & PIASKOWNICA SOLIDITY (5 MODUŁÓW + EVM)
+           ========================================================================== */
+        .solidity-workspace {
+            display: grid;
+            grid-template-columns: 295px 1.3fr 395px;
+            gap: 1.1rem;
+            align-items: start;
+        }
+
+        @media (max-width: 1360px) {
+            .solidity-workspace { grid-template-columns: 270px 1fr; }
+            .sol-evm-panel { grid-column: span 2; }
+        }
+
+        @media (max-width: 880px) {
+            .solidity-workspace { grid-template-columns: 1fr; }
+            .sol-evm-panel { grid-column: span 1; }
+        }
+
+        .lessons-list {
+            padding: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .lesson-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 0.7rem 0.82rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            gap: 0.28rem;
+        }
+
+        .lesson-item:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-bright);
+        }
+
+        .lesson-item.active {
+            border-color: #3b82f6;
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.18) 0%, var(--bg-card) 85%);
+        }
+
+        .lesson-item.completed {
+            border-left: 4px solid var(--accent-emerald);
+        }
+
+        .theory-box {
+            padding: 0.95rem 1.15rem;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            background: rgba(11, 16, 27, 0.45);
+        }
+
+        .theory-desc code {
+            font-family: var(--font-mono);
+            font-size: 0.79rem;
+            background: rgba(59, 130, 246, 0.15);
+            color: #93c5fd;
+            padding: 0.08rem 0.35rem;
+            border-radius: 4px;
+        }
+
+        .interactive-theory-widget {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 0.75rem 0.88rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .theory-tabs-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.38rem;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 0.5rem;
+        }
+
+        .theory-pill {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.28rem 0.6rem;
+            border-radius: 999px;
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theory-pill:hover {
+            border-color: var(--border-bright);
+            color: var(--text-primary);
+        }
+
+        .theory-pill.active {
+            background: rgba(59, 130, 246, 0.22);
+            color: #93c5fd;
+            border-color: #3b82f6;
+        }
+
+        .theory-code-snippet {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            background: var(--bg-editor);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 0.5rem 0.7rem;
+            color: #e2e8f0;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .meta-chip {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            padding: 0.16rem 0.48rem;
+            border-radius: 4px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: #34d399;
+        }
+
+        .quiz-opt-btn {
+            font-family: var(--font-mono);
+            font-size: 0.73rem;
+            padding: 0.3rem 0.62rem;
+            border-radius: 6px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .quiz-opt-btn:hover { border-color: #60a5fa; background: var(--bg-hover); }
+        .quiz-opt-btn.correct { background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #34d399; }
+        .quiz-opt-btn.wrong { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fca5a5; }
+
+        .challenge-card {
+            background: linear-gradient(90deg, rgba(139, 92, 246, 0.14) 0%, rgba(59, 130, 246, 0.08) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            border-radius: var(--radius-md);
+            padding: 0.7rem 0.9rem;
+        }
+
+        .hint-drawer {
+            background: var(--bg-input);
+            border: 1px dashed var(--border-bright);
+            border-radius: var(--radius-sm);
+            padding: 0.6rem 0.8rem;
+            font-size: 0.79rem;
+            color: #fcd34d;
+        }
+
+        /* Edytor kodu Solidity */
+        .code-editor-wrapper {
+            position: relative;
+            width: 100%;
+            height: 345px;
+            background: var(--bg-editor);
+            overflow: hidden;
+            font-family: var(--font-mono);
+            font-size: 13.5px;
+            line-height: 1.55;
+        }
+
+        .line-numbers {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 44px;
+            height: 100%;
+            padding: 1rem 0.5rem 1rem 0;
+            text-align: right;
+            background: #070b13;
+            border-right: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            user-select: none;
+            overflow: hidden;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .code-highlight-layer,
+        .code-textarea {
+            position: absolute;
+            top: 0;
+            left: 44px;
+            width: calc(100% - 44px);
+            height: 100%;
+            margin: 0;
+            padding: 1rem;
+            border: none;
+            font-family: var(--font-mono);
+            font-size: 13.5px;
+            line-height: 1.55;
+            tab-size: 4;
+            white-space: pre;
+            overflow: auto;
+        }
+
+        .code-highlight-layer {
+            pointer-events: none;
+            color: #abb2bf;
+            z-index: 1;
+        }
+
+        .code-textarea {
+            background: transparent;
+            color: transparent;
+            caret-color: #60a5fa;
+            resize: none;
+            outline: none;
+            z-index: 2;
+        }
+
+        .code-textarea::selection { background: rgba(59, 130, 246, 0.32); }
+
+        .tok-kw { color: var(--syn-keyword); font-weight: 600; }
+        .tok-type { color: var(--syn-type); }
+        .tok-mod { color: var(--syn-modifier); }
+        .tok-str { color: var(--syn-string); }
+        .tok-num { color: var(--syn-number); }
+        .tok-com { color: var(--syn-comment); font-style: italic; }
+
+        .compiler-banner {
+            padding: 0.68rem 1.1rem;
+            border-top: 1px solid var(--border-subtle);
+            font-family: var(--font-mono);
+            font-size: 0.77rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.7rem;
+            background: #090e18;
+        }
+
+        .compiler-banner.ok {
+            background: rgba(16, 185, 129, 0.1);
+            color: #34d399;
+            border-top-color: rgba(16, 185, 129, 0.35);
+        }
+
+        .compiler-banner.err {
+            background: rgba(239, 68, 68, 0.12);
+            color: #fca5a5;
+            border-top-color: rgba(239, 68, 68, 0.4);
+        }
+
+        /* Przyciski funkcji EVM */
+        .btn-evm {
+            flex: 0 0 auto;
+            min-width: 118px;
+            padding: 0.4rem 0.68rem;
+            border-radius: 5px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+        .btn-evm.call { background: var(--evm-call-bg); color: #93c5fd; border: 1px solid var(--evm-call-border); }
+        .btn-evm.call:hover { background: rgba(59, 130, 246, 0.28); }
+        .btn-evm.transact { background: var(--evm-transact-bg); color: #fcd34d; border: 1px solid var(--evm-transact-border); }
+        .btn-evm.transact:hover { background: rgba(245, 158, 11, 0.28); }
+        .btn-evm.payable { background: var(--evm-payable-bg); color: #fca5a5; border: 1px solid var(--evm-payable-border); }
+        .btn-evm.payable:hover { background: rgba(239, 68, 68, 0.28); }
+
+        .log-badge {
+            display: inline-block;
+            font-size: 0.66rem;
+            font-weight: 800;
+            padding: 0.05rem 0.35rem;
+            border-radius: 3px;
+            margin-right: 0.35rem;
+        }
+        .log-badge.tx { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .log-badge.call { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+        .log-badge.event { background: rgba(139, 92, 246, 0.22); color: #c4b5fd; }
+        .log-badge.revert { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    </style>
+</head>
+<body>
+
+    <!-- ======================================================================
+         GÓRNA NAWIGACJA PLATFORMY (4 ZAKŁADKI)
+         ====================================================================== -->
+    <header>
+        <div class="header-container">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                        <polyline points="2 17 12 22 22 17"></polyline>
+                        <polyline points="2 12 12 17 22 12"></polyline>
+                    </svg>
+                </div>
+                <div class="brand-title">
+                    <h1>Web3 & Blockchain Studio</h1>
+                    <p>Interaktywna platforma edukacyjna: PoW • PoS • Architektura L0–L3 & P2P • Solidity EVM</p>
+                </div>
+            </div>
+
+            <nav class="main-nav" role="tablist">
+                <button type="button" class="nav-tab active" data-tab="tab-pow">
+                    <span class="nav-num">01</span>
+                    <span>Łańcuch Bloków & PoW</span>
+                </button>
+                <button type="button" class="nav-tab" data-tab="tab-pos">
+                    <span class="nav-num">02</span>
+                    <span>Konsensus PoS</span>
+                </button>
+                <button type="button" class="nav-tab" data-tab="tab-layers">
+                    <span class="nav-num">03</span>
+                    <span>Warstwy L0–L3 & Topologie P2P</span>
+                </button>
+                <button type="button" class="nav-tab" data-tab="tab-solidity">
+                    <span class="nav-num">04</span>
+                    <span>Kurs & EVM Solidity</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- ==================================================================
+             ZAKŁADKA 01: ŁAŃCUCH BLOKÓW & PROOF OF WORK (SHA-256)
+             ================================================================== -->
+        <section id="tab-pow" class="tab-view active">
+            <div class="toolbar-bar">
+                <div class="toolbar-group">
+                    <button id="pow-mode-single" type="button" class="btn btn-secondary active-pill">⛓ Pojedynczy Łańcuch</button>
+                    <button id="pow-mode-network" type="button" class="btn btn-secondary">🌐 Sieć Rozproszona (3 Węzły: A, B, C)</button>
+                </div>
+
+                <div class="toolbar-group">
+                    <label for="pow-difficulty" style="font-size: 0.78rem; color: var(--text-secondary); font-weight: 700;">Trudność PoW:</label>
+                    <select id="pow-difficulty" class="select-dark">
+                        <option value="1">1 zero (0...)</option>
+                        <option value="2" selected>2 zera (00...)</option>
+                        <option value="3">3 zera (000...)</option>
+                        <option value="4">4 zera (0000...)</option>
+                        <option value="5">5 zer (00000...)</option>
+                    </select>
+                    <button id="pow-add-block" type="button" class="btn btn-primary">+ Dodaj blok</button>
+                    <button id="pow-repair-all" type="button" class="btn btn-emerald">🛠 Napraw cały łańcuch</button>
+                    <button id="pow-reset" type="button" class="btn btn-secondary">↺ Resetuj łańcuch</button>
+                </div>
+            </div>
+
+            <!-- Widok A: Pojedynczy Łańcuch Bloków -->
+            <div id="pow-single-view">
+                <div id="pow-blocks-container" class="chain-scroll-container"></div>
+            </div>
+
+            <!-- Widok B: Sieć Rozproszona (3 Węzły: A, B, C) -->
+            <div id="pow-network-view" class="hidden">
+                <div class="toolbar-bar" style="background: rgba(15, 22, 36, 0.75);">
+                    <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                        <span style="font-size: 0.84rem; font-weight: 700;">Status Konsensusu Sieci P2P:</span>
+                        <span id="p2p-consensus-badge" class="badge-mono" style="color: #34d399; border-color: rgba(16,185,129,0.4);">✓ Zgodność 3/3 węzłów (100%)</span>
+                    </div>
+                    <div class="toolbar-group">
+                        <button id="pow-net-add-block" type="button" class="btn btn-primary">+ Wykop i rozgłoś nowy blok do sieci</button>
+                        <button id="pow-net-sync" type="button" class="btn btn-emerald">🔄 Synchronizuj z większością (2/3)</button>
+                    </div>
+                </div>
+                <div id="pow-peers-grid" class="p2p-nodes-grid"></div>
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             ZAKŁADKA 02: KONSENSUS PROOF OF STAKE (PoS)
+             ================================================================== -->
+        <section id="tab-pos" class="tab-view">
+            <div class="toolbar-bar">
+                <div class="toolbar-group">
+                    <button id="pos-propose-btn" type="button" class="btn btn-emerald">🎲 Wylosuj lidera i utwórz blok (+5 STK)</button>
+                    <button id="pos-auto-btn" type="button" class="btn btn-primary">▶ Auto-symulacja (co 3 sek.): WYŁ</button>
+                    <button id="pos-slash-btn" type="button" class="btn btn-danger">⚡ Symuluj oszustwo (Slash -50%)</button>
+                </div>
+
+                <div class="toolbar-group">
+                    <label style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; color: var(--text-secondary); cursor: pointer;">
+                        <input id="pos-autocompound" type="checkbox" checked>
+                        <span>Auto-Compounding (+5 STK do stawki)</span>
+                    </label>
+                    <button id="pos-reset-btn" type="button" class="btn btn-secondary">↺ Resetuj pulę</button>
+                </div>
+            </div>
+
+            <div class="pos-grid">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><span>Pula Walidatorów Stakingu</span></div>
+                        <span id="pos-total-stake-badge" class="badge-mono">Łączny Stake: 500 STK</span>
+                    </div>
+
+                    <div style="padding: 1rem; display: flex; flex-direction: column; gap: 0.85rem;">
+                        <div>
+                            <div style="font-size: 0.74rem; color: var(--text-secondary); margin-bottom: 0.35rem; display: flex; justify-content: space-between;">
+                                <span>Rozkład szans wyboru lidera (Proposer Selection):</span>
+                                <span>Ważone losowanie VRF</span>
+                            </div>
+                            <div id="pos-stake-bar" class="stake-bar-track"></div>
+                        </div>
+
+                        <div id="pos-validators-list" style="display: flex; flex-direction: column; gap: 0.55rem;"></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><span>Łańcuch Bloków PoS & Zdarzenia Slashingu</span></div>
+                        <span id="pos-epoch-badge" class="badge-mono">Wysokość: #0</span>
+                    </div>
+
+                    <div id="pos-status-banner" style="padding: 0.7rem 1rem; background: rgba(59, 130, 246, 0.1); border-bottom: 1px solid var(--border-subtle); font-size: 0.8rem; color: #93c5fd;">
+                        Kliknij „Wylosuj lidera i utwórz blok”, aby przeprowadzić ważone losowanie walidatora.
+                    </div>
+
+                    <div id="pos-blocks-feed" class="pos-blocks-feed"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             ZAKŁADKA 03: WARSTWY BLOCKCHAIN (L0–L3 + OSI) & TOPOLOGIE P2P
+             ================================================================== -->
+        <section id="tab-layers" class="tab-view">
+            <div class="toolbar-bar">
+                <div class="toolbar-group">
+                    <button id="layers-sub-stack" type="button" class="btn btn-secondary active-pill">📚 Podwidok A: Stos Warstw L0–L3 + OSI</button>
+                    <button id="layers-sub-topo" type="button" class="btn btn-secondary">🕸 Podwidok B: Topologie Sieci P2P (SVG)</button>
+                </div>
+
+                <div id="layers-stack-controls" class="toolbar-group">
+                    <button id="sim-tx-l1" type="button" class="btn btn-amber">⚡ Bezpośrednio na L1 (Ethereum)</button>
+                    <button id="sim-tx-l2" type="button" class="btn btn-emerald">🚀 Przez L2 Rollup (Arbitrum / ZK)</button>
+                </div>
+
+                <div id="layers-topo-controls" class="toolbar-group hidden">
+                    <select id="topo-selector" class="select-dark">
+                        <option value="mesh">1. Czyste P2P Mesh (Bitcoin / Ethereum Gossip)</option>
+                        <option value="hybrid">2. Hybrydowa DPoS + Węzły Lekkie SPV</option>
+                        <option value="rollup">3. Rollup Hub-and-Spoke (Sekwencer L2 + L1)</option>
+                        <option value="ibc">4. Multi-Chain Layer 0 (Cosmos IBC / Relay Hub)</option>
+                        <option value="ring">5. Pierścień BFT (Tendermint)</option>
+                    </select>
+                    <button id="topo-gossip-btn" type="button" class="btn btn-primary">📡 Rozgłoś transakcję (Gossip)</button>
+                    <button id="topo-block-btn" type="button" class="btn btn-emerald">🧱 Wyprodukuj blok (#N)</button>
+                    <button id="topo-partition-btn" type="button" class="btn btn-danger">✂ Network Partition / Fork</button>
+                    <button id="topo-reset-btn" type="button" class="btn btn-secondary">↺ Połącz sieć / Chain Reorg</button>
+                </div>
+            </div>
+
+            <!-- Podwidok A: Stos Warstw L0-L3 + OSI -->
+            <div id="subview-layer-stack" class="layers-split">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><span>Architektura Warstwowa Blockchain (L3 → L0)</span></div>
+                        <span class="badge-mono">Kliknij warstwę, aby zbadać</span>
+                    </div>
+                    <div id="layer-stack-list" style="padding: 0.95rem; display: flex; flex-direction: column; gap: 0.65rem;"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><span>Inspektor Warstwy, Trylemat & Ramki Danych</span></div>
+                        <span id="inspector-osi-badge" class="badge-mono">OSI L7–L5</span>
+                    </div>
+                    <div id="layer-inspector-body" style="padding: 1.05rem; display: flex; flex-direction: column; gap: 0.85rem;"></div>
+                </div>
+            </div>
+
+            <!-- Podwidok B: Topologie Sieci P2P (SVG) -->
+            <div id="subview-p2p-topology" class="topology-layout hidden">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><span id="topo-title-badge">Topologia: Czyste P2P Mesh</span></div>
+                        <span class="badge-mono">Kliknij węzeł lub łącze, aby symulować awarię</span>
+                    </div>
+                    <div style="padding: 0.85rem;">
+                        <div class="svg-canvas-box">
+                            <svg id="p2p-svg" viewBox="0 0 760 440" preserveAspectRatio="xMidYMid meet"></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><span>Analiza Topologii & Konsola Propagacji</span></div>
+                        <span id="topo-health-badge" class="badge-mono" style="color: #34d399;">Sieć spójna (100%)</span>
+                    </div>
+                    <div style="padding: 0.95rem; display: flex; flex-direction: column; gap: 0.8rem;">
+                        <div id="topo-description-box" style="font-size: 0.83rem; color: var(--text-secondary); line-height: 1.55;"></div>
+                        <div style="font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: var(--text-secondary);">Dziennik zdarzeń sieciowych (Gossip / Block / Partition / Reorg):</div>
+                        <div id="topo-console" class="console-box"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             ZAKŁADKA 04: KURS & PIASKOWNICA SOLIDITY (DOKŁADNIE 5 MODUŁÓW + EVM)
+             ================================================================== -->
+        <section id="tab-solidity" class="tab-view">
+            <div class="toolbar-bar">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <span style="font-size: 0.86rem; font-weight: 800;">Interaktywny Kurs Smart Kontraktów Solidity</span>
+                    <span class="badge-mono">solc ^0.8.20</span>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 0.85rem; min-width: 260px;">
+                    <span style="font-size: 0.78rem; color: var(--text-secondary); font-weight: 700;">Postęp:</span>
+                    <div style="flex: 1; height: 8px; background: var(--bg-input); border-radius: 999px; overflow: hidden; border: 1px solid var(--border-subtle);">
+                        <div id="sol-progress-fill" style="height: 100%; width: 0%; background: linear-gradient(90deg, #3b82f6, #10b981); transition: width 0.3s ease;"></div>
+                    </div>
+                    <span id="sol-progress-text" class="badge-mono" style="color: #34d399;">0 / 5 ukończonych</span>
+                </div>
+            </div>
+
+            <div class="solidity-workspace">
+                <!-- Lewy panel: 5 modułów lekcyjnych -->
+                <aside class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><span>Program Nauczania</span></div>
+                        <span class="badge-mono">5 Lekcji</span>
+                    </div>
+                    <div id="sol-lessons-list" class="lessons-list"></div>
+                </aside>
+
+                <!-- Środkowy panel: Interaktywna teoria + Edytor kodu -->
+                <section class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span id="sol-active-badge" style="color: #60a5fa;">Lekcja 1/5</span>
+                            <span>• Edytor Smart Kontraktu</span>
+                        </div>
+                        <span id="sol-filename-badge" class="badge-mono">1_TypyDanych.sol</span>
+                    </div>
+
+                    <div class="theory-box">
+                        <h2 id="sol-lesson-heading" style="font-size: 1.08rem; font-weight: 800;">1. Struktura kontraktu i typy danych</h2>
+                        <div id="sol-lesson-theory" class="theory-desc" style="font-size: 0.84rem; color: var(--text-secondary);"></div>
+
+                        <!-- Interaktywny eksplorator pojęć + mini-quiz -->
+                        <div id="sol-interactive-theory" class="interactive-theory-widget"></div>
+
+                        <div class="challenge-card">
+                            <div style="font-size: 0.76rem; font-weight: 800; text-transform: uppercase; color: #c4b5fd; margin-bottom: 0.2rem;">🎯 Zadanie praktyczne (Challenge):</div>
+                            <div id="sol-lesson-challenge" style="font-size: 0.83rem; color: var(--text-primary);"></div>
+                        </div>
+
+                        <div id="sol-hint-box" class="hint-drawer hidden"></div>
+                    </div>
+
+                    <div style="padding: 0.55rem 1.05rem; background: #0c1220; border-bottom: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                        <span id="sol-editor-tab" class="badge-mono" style="color: #93c5fd;">📄 1_TypyDanych.sol</span>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
+                            <button id="sol-btn-hint" type="button" class="btn btn-secondary">💡 Podpowiedź / Rozwiązanie</button>
+                            <button id="sol-btn-reset" type="button" class="btn btn-secondary">↺ Resetuj kod</button>
+                            <button id="sol-btn-deploy" type="button" class="btn btn-emerald">▶ Kompiluj i Wdróż (Deploy)</button>
+                        </div>
+                    </div>
+
+                    <div class="code-editor-wrapper">
+                        <div id="sol-line-numbers" class="line-numbers">1</div>
+                        <pre id="sol-highlight-layer" class="code-highlight-layer" aria-hidden="true"></pre>
+                        <textarea id="sol-code-textarea" class="code-textarea" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+                    </div>
+
+                    <div id="sol-compiler-banner" class="compiler-banner ok">
+                        <span id="sol-compiler-msg">✓ Gotowy do kompilacji. Kliknij „Kompiluj i Wdróż (Deploy)”, aby uruchomić kontrakt w EVM.</span>
+                        <span style="opacity: 0.7;">solc v0.8.20</span>
+                    </div>
+                </section>
+
+                <!-- Prawy panel: Lokalny Symulator EVM (Remix-style) -->
+                <aside class="panel sol-evm-panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><span>Lokalny Symulator EVM</span></div>
+                        <span id="evm-gas-badge" class="badge-mono">Gas: 21,000</span>
+                    </div>
+
+                    <div style="padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.85rem;">
+                        <!-- Konto testowe & Value -->
+                        <div style="background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.71rem; font-weight: 800; text-transform: uppercase; color: var(--text-secondary);">
+                                <span>Konto Testowe (msg.sender)</span>
+                                <span id="evm-acc-role" style="color: #34d399;">Owner</span>
+                            </div>
+                            <select id="evm-account-select" class="select-dark" style="width: 100%;"></select>
+
+                            <div style="display: flex; justify-content: space-between; font-size: 0.71rem; font-weight: 800; text-transform: uppercase; color: var(--text-secondary); margin-top: 0.2rem;">
+                                <span>Wartość wysyłana (msg.value)</span>
+                                <span style="color: var(--text-muted);">Dla funkcji payable</span>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 85px; gap: 0.45rem;">
+                                <input id="evm-tx-value" type="number" class="input-dark" value="1" min="0" step="0.1">
+                                <select id="evm-tx-unit" class="select-dark">
+                                    <option value="ether" selected>ETH</option>
+                                    <option value="wei">Wei</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Przyciski wdrożonego kontraktu -->
+                        <div style="background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.71rem; font-weight: 800; text-transform: uppercase; color: var(--text-secondary);">
+                                <span>Wdrożony Kontrakt</span>
+                                <span id="evm-contract-addr" style="color: #60a5fa; font-family: var(--font-mono);">Brak wdrożenia</span>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; font-size: 0.68rem; color: var(--text-secondary);">
+                                <span><strong style="color: #60a5fa;">■</strong> view/pure</span>
+                                <span><strong style="color: #fbbf24;">■</strong> zapis stanu</span>
+                                <span><strong style="color: #f87171;">■</strong> payable</span>
+                            </div>
+                            <div id="evm-methods-list" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                <div style="font-size: 0.77rem; color: var(--text-muted);">Skompiluj i wdróż kontrakt, aby wywoływać jego funkcje.</div>
+                            </div>
+                        </div>
+
+                        <!-- Inspektor pamięci Storage -->
+                        <div style="background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.71rem; font-weight: 800; text-transform: uppercase; color: var(--text-secondary);">
+                                <span>Inspektor Pamięci (Storage)</span>
+                                <span id="evm-contract-balance" style="color: #34d399; font-family: var(--font-mono);">Saldo: 0 ETH</span>
+                            </div>
+                            <div id="evm-storage-list" style="display: flex; flex-direction: column; gap: 0.35rem; font-family: var(--font-mono); font-size: 0.74rem;"></div>
+                        </div>
+
+                        <!-- Konsola zdarzeń EVM -->
+                        <div style="background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.71rem; font-weight: 800; text-transform: uppercase; color: var(--text-secondary);">
+                                <span>Konsola EVM & Logi Zdarzeń</span>
+                                <button id="evm-clear-log" type="button" style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 0.7rem;">Wyczyść</button>
+                            </div>
+                            <div id="evm-console" class="console-box" style="height: 195px;" aria-live="polite"></div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+    </main>
+
+    <!-- ======================================================================
+         SILNIK LOGIKI WSZYSTKICH 4 MODUŁÓW (VANILLA JAVASCRIPT + WEB CRYPTO)
+         ====================================================================== -->
+    <script>
+        /**
+         * ====================================================================
+         * NARZĘDZIA WSPÓLNE: SHA-256 (WEB CRYPTO API) I ESCAPE HTML
+         * ====================================================================
+         */
+        async function sha256Hex(message) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(message);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        /**
+         * ====================================================================
+         * NAWIGACJA GŁÓWNA POMIĘDZY 4 ZAKŁADKAMI
+         * ====================================================================
+         */
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-tab');
+                document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(targetId).classList.add('active');
+            });
+        });
+
+        /**
+         * ====================================================================
+         * MODUŁ 1: ŁAŃCUCH BLOKÓW & PROOF OF WORK (SHA-256) + SIEĆ 3 WĘZŁÓW
+         * ====================================================================
+         */
+        const powState = {
+            difficulty: 2,
+            mode: 'single',
+            singleChain: [],
+            peers: {
+                A: { name: 'Węzeł A (Warszawa)', chain: [] },
+                B: { name: 'Węzeł B (Frankfurt)', chain: [] },
+                C: { name: 'Węzeł C (Singapur)', chain: [] }
+            }
+        };
+
+        async function calculateBlockHash(block) {
+            const payload = `${block.index}${block.timestamp}${block.data}${block.prevHash}${block.nonce}`;
+            return await sha256Hex(payload);
+        }
+
+        async function mineSingleBlockObject(block, difficulty, onProgress) {
+            const prefix = '0'.repeat(difficulty);
+            let nonce = 0;
+            while (true) {
+                block.nonce = nonce;
+                const hash = await calculateBlockHash(block);
+                if (hash.startsWith(prefix)) {
+                    block.hash = hash;
+                    return block;
+                }
+                nonce++;
+                if (nonce % 400 === 0) {
+                    if (onProgress) onProgress(nonce);
+                    await new Promise(r => setTimeout(r, 0));
+                }
+            }
+        }
+
+        async function createInitialChain(difficulty) {
+            const genesis = {
+                index: 0,
+                timestamp: '2026-12-12 20:00:00',
+                data: 'Blok Genesis #0 — Inicjacja sieci',
+                prevHash: '0'.repeat(64),
+                nonce: 0,
+                hash: ''
+            };
+            await mineSingleBlockObject(genesis, difficulty);
+
+            const block1 = {
+                index: 1,
+                timestamp: '2026-12-12 20:04:15',
+                data: 'Alicja -> Bartek: 12.5 BTC',
+                prevHash: genesis.hash,
+                nonce: 0,
+                hash: ''
+            };
+            await mineSingleBlockObject(block1, difficulty);
+
+            const block2 = {
+                index: 2,
+                timestamp: '2026-12-12 20:09:40',
+                data: 'Celina -> Dawid: 4.0 BTC',
+                prevHash: block1.hash,
+                nonce: 0,
+                hash: ''
+            };
+            await mineSingleBlockObject(block2, difficulty);
+
+            return [genesis, block1, block2];
+        }
+
+        async function revalidateChain(chain, difficulty) {
+            const prefix = '0'.repeat(difficulty);
+            for (let i = 0; i < chain.length; i++) {
+                const blk = chain[i];
+                blk.prevHash = i === 0 ? '0'.repeat(64) : chain[i - 1].hash;
+                blk.hash = await calculateBlockHash(blk);
+                const prevValid = i === 0 ? true : chain[i - 1].isValid;
+                blk.isValid = prevValid && blk.hash.startsWith(prefix);
+            }
+        }
+
+        async function renderSinglePowChain() {
+            await revalidateChain(powState.singleChain, powState.difficulty);
+            const container = document.getElementById('pow-blocks-container');
+            container.innerHTML = '';
+
+            powState.singleChain.forEach((blk, idx) => {
+                const card = document.createElement('div');
+                card.className = `block-card ${blk.isValid ? '' : 'invalid'}`;
+                card.innerHTML = `
+                    <div class="block-card-header">
+                        <span style="font-family: var(--font-mono); font-weight: 800; font-size: 0.9rem;">Blok #${blk.index}</span>
+                        <span class="block-badge-status ${blk.isValid ? 'valid' : 'invalid'}">
+                            ${blk.isValid ? '✓ POPRAWNY' : '✕ NARUSZONY'}
+                        </span>
+                    </div>
+                    <div style="font-family: var(--font-mono); font-size: 0.71rem; color: var(--text-muted);">
+                        Timestamp: ${blk.timestamp}
+                    </div>
+                    <div class="field-row">
+                        <label>Dane transakcji (edycja wywołuje efekt domina):</label>
+                        <textarea class="block-textarea" data-idx="${idx}">${escapeHtml(blk.data)}</textarea>
+                    </div>
+                    <div class="field-row">
+                        <label>Nonce (możesz edytować ręcznie lub wykopać):</label>
+                        <input type="number" class="input-dark block-nonce-input" value="${blk.nonce}" min="0">
+                    </div>
+                    <div class="field-row">
+                        <label>Poprzedni Hash (Prev Hash):</label>
+                        <div class="hash-box">${blk.prevHash}</div>
+                    </div>
+                    <div class="field-row">
+                        <label>Aktualny Hash SHA-256:</label>
+                        <div class="hash-box ${blk.isValid ? 'valid-hash' : 'invalid-hash'}">${blk.hash}</div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.2rem;">
+                        <span class="mine-time-label" style="font-family: var(--font-mono); font-size: 0.72rem; color: #94a3b8;">Gotowy</span>
+                        <button type="button" class="btn btn-primary btn-mine-single" data-idx="${idx}">⛏ Kop (Mine)</button>
+                    </div>
+                `;
+
+                card.querySelector('.block-textarea').addEventListener('input', async (e) => {
+                    powState.singleChain[idx].data = e.target.value;
+                    await revalidateChain(powState.singleChain, powState.difficulty);
+                    updateSinglePowDomInPlace();
+                });
+
+                card.querySelector('.block-nonce-input').addEventListener('input', async (e) => {
+                    powState.singleChain[idx].nonce = parseInt(e.target.value, 10) || 0;
+                    await revalidateChain(powState.singleChain, powState.difficulty);
+                    updateSinglePowDomInPlace();
+                });
+
+                const mineBtn = card.querySelector('.btn-mine-single');
+                const timeLbl = card.querySelector('.mine-time-label');
+                mineBtn.addEventListener('click', async () => {
+                    mineBtn.disabled = true;
+                    const t0 = performance.now();
+                    await mineSingleBlockObject(powState.singleChain[idx], powState.difficulty, (n) => {
+                        mineBtn.textContent = `⏳ Nonce: ${n}`;
+                    });
+                    const elapsedMs = Math.round(performance.now() - t0);
+                    await renderSinglePowChain();
+                    const newLabels = container.querySelectorAll('.mine-time-label');
+                    if (newLabels[idx]) newLabels[idx].textContent = `Wykopano w ${elapsedMs} ms`;
+                });
+
+                container.appendChild(card);
+            });
+        }
+
+        function updateSinglePowDomInPlace() {
+            const cards = document.querySelectorAll('#pow-blocks-container .block-card');
+            powState.singleChain.forEach((blk, idx) => {
+                const card = cards[idx];
+                if (!card) return;
+                card.className = `block-card ${blk.isValid ? '' : 'invalid'}`;
+                const badge = card.querySelector('.block-badge-status');
+                badge.className = `block-badge-status ${blk.isValid ? 'valid' : 'invalid'}`;
+                badge.textContent = blk.isValid ? '✓ POPRAWNY' : '✕ NARUSZONY';
+                const boxes = card.querySelectorAll('.hash-box');
+                boxes[0].textContent = blk.prevHash;
+                boxes[1].textContent = blk.hash;
+                boxes[1].className = `hash-box ${blk.isValid ? 'valid-hash' : 'invalid-hash'}`;
+            });
+        }
+
+        async function renderDistributedPowNetwork() {
+            const peerKeys = ['A', 'B', 'C'];
+            for (const key of peerKeys) {
+                await revalidateChain(powState.peers[key].chain, powState.difficulty);
+            }
+
+            const tipHashes = peerKeys.map(k => {
+                const ch = powState.peers[k].chain;
+                return ch[ch.length - 1].hash;
+            });
+            const allMatch = tipHashes[0] === tipHashes[1] && tipHashes[1] === tipHashes[2];
+            const badge = document.getElementById('p2p-consensus-badge');
+            if (allMatch) {
+                badge.textContent = '✓ Zgodność 3/3 węzłów (100% Konsensus)';
+                badge.style.color = '#34d399';
+            } else {
+                badge.textContent = '⚠ Wykryto rozbieżność łańcuchów (Fork / Tampering)!';
+                badge.style.color = '#fca5a5';
+            }
+
+            const grid = document.getElementById('pow-peers-grid');
+            grid.innerHTML = '';
+
+            peerKeys.forEach(key => {
+                const peer = powState.peers[key];
+                const lastHash = peer.chain[peer.chain.length - 1].hash;
+                const matchesMajority = tipHashes.filter(h => h === lastHash).length >= 2;
+
+                const col = document.createElement('div');
+                col.className = `peer-column ${matchesMajority ? 'consensus-ok' : 'consensus-fork'}`;
+                col.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.5rem;">
+                        <span style="font-weight: 800; font-size: 0.9rem;">🖥 ${peer.name}</span>
+                        <span class="badge-mono" style="color: ${matchesMajority ? '#34d399' : '#fca5a5'};">
+                            ${matchesMajority ? 'Zgodny (2/3+)' : 'Odrzucony'}
+                        </span>
+                    </div>
+                `;
+
+                peer.chain.forEach((blk, bIdx) => {
+                    const mini = document.createElement('div');
+                    mini.style.cssText = `background: var(--bg-card); border: 1px solid ${blk.isValid ? 'rgba(16,185,129,0.4)' : 'rgba(239,68,68,0.65)'}; border-radius: 8px; padding: 0.65rem; display: flex; flex-direction: column; gap: 0.4rem;`;
+                    mini.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.74rem;">
+                            <strong>Blok #${blk.index} (Nonce: ${blk.nonce})</strong>
+                            <span style="color: ${blk.isValid ? '#34d399' : '#fca5a5'};">${blk.isValid ? 'OK' : 'BŁĄD'}</span>
+                        </div>
+                        <input type="text" class="input-dark peer-data-inp" value="${escapeHtml(blk.data)}" style="width: 100%; font-size: 0.74rem;">
+                        <div style="font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-secondary); word-break: break-all;">
+                            Hash: <span style="color: ${blk.isValid ? '#34d399' : '#fca5a5'};">${blk.hash.slice(0, 26)}...</span>
+                        </div>
+                        <button type="button" class="btn btn-secondary peer-mine-btn" style="padding: 0.3rem 0.6rem; font-size: 0.73rem;">⛏ Kop w tym węźle</button>
+                    `;
+
+                    mini.querySelector('.peer-data-inp').addEventListener('input', async (e) => {
+                        peer.chain[bIdx].data = e.target.value;
+                        await renderDistributedPowNetwork();
+                    });
+
+                    mini.querySelector('.peer-mine-btn').addEventListener('click', async () => {
+                        await mineSingleBlockObject(peer.chain[bIdx], powState.difficulty);
+                        await renderDistributedPowNetwork();
+                    });
+
+                    col.appendChild(mini);
+                });
+
+                grid.appendChild(col);
+            });
+        }
+
+        /**
+         * ====================================================================
+         * MODUŁ 2: KONSENSUS PROOF OF STAKE (PoS) + SLASHING
+         * ====================================================================
+         */
+        const posState = {
+            validators: [
+                { id: 'v1', name: 'Alicja', balance: 240, stake: 160, color: '#3b82f6', blocksWon: 0, slashed: false },
+                { id: 'v2', name: 'Bartek', balance: 180, stake: 120, color: '#10b981', blocksWon: 0, slashed: false },
+                { id: 'v3', name: 'Celina', balance: 150, stake: 90, color: '#8b5cf6', blocksWon: 0, slashed: false },
+                { id: 'v4', name: 'Dawid', balance: 120, stake: 80, color: '#f59e0b', blocksWon: 0, slashed: false },
+                { id: 'v5', name: 'Ewa', balance: 100, stake: 50, color: '#06b6d4', blocksWon: 0, slashed: false }
+            ],
+            blockHeight: 0,
+            lastElectedId: null,
+            lastSlashedId: null,
+            autoTimer: null
+        };
+
+        function renderPosModule() {
+            const activeValidators = posState.validators.filter(v => !v.slashed && v.stake > 0);
+            const totalActiveStake = activeValidators.reduce((acc, v) => acc + v.stake, 0);
+            document.getElementById('pos-total-stake-badge').textContent = `Aktywny Stake: ${totalActiveStake} STK`;
+            document.getElementById('pos-epoch-badge').textContent = `Wysokość: #${posState.blockHeight}`;
+
+            const bar = document.getElementById('pos-stake-bar');
+            const list = document.getElementById('pos-validators-list');
+            bar.innerHTML = '';
+            list.innerHTML = '';
+
+            posState.validators.forEach((v, idx) => {
+                const pct = (!v.slashed && totalActiveStake > 0) ? ((v.stake / totalActiveStake) * 100) : 0;
+
+                if (pct > 0) {
+                    const seg = document.createElement('div');
+                    seg.className = 'stake-bar-seg';
+                    seg.style.width = `${pct}%`;
+                    seg.style.backgroundColor = v.color;
+                    seg.textContent = pct >= 9 ? `${v.name} ${pct.toFixed(0)}%` : '';
+                    bar.appendChild(seg);
+                }
+
+                const card = document.createElement('div');
+                card.className = `validator-card ${posState.lastElectedId === v.id ? 'elected' : ''} ${v.slashed ? 'slashed' : ''}`;
+                card.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 0.65rem;">
+                        <span style="width: 12px; height: 12px; border-radius: 50%; background: ${v.slashed ? '#ef4444' : v.color}; display: inline-block;"></span>
+                        <div>
+                            <div style="font-weight: 800; font-size: 0.88rem;">
+                                ${v.name}
+                                <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-secondary);">(Bloki: ${v.blocksWon})</span>
+                                ${v.slashed ? '<span style="color: #fca5a5; font-size: 0.72rem; font-family: var(--font-mono);">[WYKLUCZONY / SLASHED]</span>' : ''}
+                            </div>
+                            <div style="font-family: var(--font-mono); font-size: 0.74rem; color: #93c5fd;">
+                                Saldo: <strong>${v.balance} STK</strong> • Stake: <strong>${v.stake} STK</strong> • Szansa: <strong>${pct.toFixed(1)}%</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-secondary pos-stake-plus" data-idx="${idx}" ${v.slashed || v.balance < 10 ? 'disabled' : ''} style="padding: 0.3rem 0.55rem; font-size: 0.73rem;">+10 Stake</button>
+                        <button type="button" class="btn btn-secondary pos-stake-minus" data-idx="${idx}" ${v.slashed || v.stake < 10 ? 'disabled' : ''} style="padding: 0.3rem 0.55rem; font-size: 0.73rem;">-10 Unstake</button>
+                        <button type="button" class="btn btn-danger pos-slash-one" data-idx="${idx}" ${v.slashed || v.stake <= 0 ? 'disabled' : ''} style="padding: 0.3rem 0.55rem; font-size: 0.73rem;">⚡ Slash</button>
+                    </div>
+                `;
+
+                card.querySelector('.pos-stake-plus').addEventListener('click', () => {
+                    if (v.balance >= 10 && !v.slashed) {
+                        v.balance -= 10;
+                        v.stake += 10;
+                        renderPosModule();
+                    }
+                });
+
+                card.querySelector('.pos-stake-minus').addEventListener('click', () => {
+                    if (v.stake >= 10 && !v.slashed) {
+                        v.stake -= 10;
+                        v.balance += 10;
+                        renderPosModule();
+                    }
+                });
+
+                card.querySelector('.pos-slash-one').addEventListener('click', () => {
+                    slashSpecificValidator(v);
+                });
+
+                list.appendChild(card);
+            });
+        }
+
+        function pickWeightedValidator() {
+            const active = posState.validators.filter(v => !v.slashed && v.stake > 0);
+            const total = active.reduce((s, v) => s + v.stake, 0);
+            if (total <= 0) return null;
+            let r = Math.random() * total;
+            for (const v of active) {
+                if (r < v.stake) return v;
+                r -= v.stake;
+            }
+            return active[0];
+        }
+
+        async function proposePosBlock() {
+            const winner = pickWeightedValidator();
+            if (!winner) return;
+
+            posState.blockHeight++;
+            posState.lastElectedId = winner.id;
+            winner.blocksWon++;
+
+            const autoCompound = document.getElementById('pos-autocompound').checked;
+            if (autoCompound) {
+                winner.stake += 5;
+            } else {
+                winner.balance += 5;
+            }
+
+            const sigHash = await sha256Hex(`POS|${posState.blockHeight}|${winner.name}|${Date.now()}`);
+            const banner = document.getElementById('pos-status-banner');
+            banner.style.background = 'rgba(16, 185, 129, 0.12)';
+            banner.style.color = '#34d399';
+            banner.textContent = `✓ Blok #${posState.blockHeight} zatwierdzony przez lidera: ${winner.name} (+5 STK ${autoCompound ? 'reinwestowane w Stake' : 'dodane do salda'})`;
+
+            const feed = document.getElementById('pos-blocks-feed');
+            const item = document.createElement('div');
+            item.className = 'pos-block-item';
+            item.innerHTML = `
+                <div style="display: flex; justify-content: space-between;">
+                    <strong style="color: #34d399;">Blok #${posState.blockHeight} • Proposer: ${winner.name}</strong>
+                    <span>Nagroda: +5 STK</span>
+                </div>
+                <div style="color: var(--text-secondary);">Podpis SHA-256: 0x${sigHash.slice(0, 36)}...</div>
+            `;
+            feed.prepend(item);
+            renderPosModule();
+        }
+
+        function slashSpecificValidator(cheater) {
+            if (!cheater || cheater.slashed || cheater.stake <= 0) return;
+
+            const penalty = Math.floor(cheater.stake * 0.5);
+            cheater.stake -= penalty;
+            cheater.slashed = true;
+            posState.lastSlashedId = cheater.id;
+            if (posState.lastElectedId === cheater.id) posState.lastElectedId = null;
+
+            const banner = document.getElementById('pos-status-banner');
+            banner.style.background = 'rgba(239, 68, 68, 0.15)';
+            banner.style.color = '#fca5a5';
+            banner.textContent = `⚡ SLASHING! Walidator ${cheater.name} podpisał podwójny blok (Double Sign). Spalono ${penalty} STK (-50%) i wykluczono z puli!`;
+
+            const feed = document.getElementById('pos-blocks-feed');
+            const item = document.createElement('div');
+            item.className = 'pos-block-item slashed-block';
+            item.innerHTML = `
+                <div style="display: flex; justify-content: space-between;">
+                    <strong style="color: #fca5a5;">✕ ODRZUCONY BLOK (Double Sign) • ${cheater.name}</strong>
+                    <span style="color: #fca5a5;">Spalono: -${penalty} STK (Wykluczony)</span>
+                </div>
+                <div style="color: var(--text-secondary);">Dowód oszustwa zarejestrowany w kontrakcie Depozytowym PoS.</div>
+            `;
+            feed.prepend(item);
+            renderPosModule();
+        }
+
+        function simulatePosSlashing() {
+            const cheater = pickWeightedValidator();
+            slashSpecificValidator(cheater);
+        }
+
+        /**
+         * ====================================================================
+         * MODUŁ 3: WARSTWY BLOCKCHAIN (L0–L3 + OSI) & TOPOLOGIE P2P (SVG)
+         * ====================================================================
+         */
+        const BLOCKCHAIN_LAYERS = [
+            {
+                id: 'L3',
+                name: 'Warstwa 3 (L3) — Aplikacje dApps, DeFi i Interfejsy',
+                osi: 'ISO/OSI Warstwy 7–5 (Aplikacji, Prezentacji, Sesji)',
+                color: '#8b5cf6',
+                metrics: { tps: 'Zależne od RPC', finality: 'Natychmiastowe UX', cost: '0 Gas (UI)', trilemma: 'Użyteczność & Abstrakcja Konta' },
+                protocols: ['ERC-4337 (Account Abstraction)', 'Uniswap AMM', 'JSON-RPC / WalletConnect', 'IPFS / ENS'],
+                summary: 'Najwyższa warstwa interakcji użytkownika końcowego. Portfele Web3, zdecentralizowane giełdy AMM (Uniswap) oraz inteligentne konta ERC-4337 komunikują się z węzłami za pomocą standardu JSON-RPC.',
+                rawFrame: '{"jsonrpc":"2.0","method":"eth_sendRawTransaction","params":["0x02f8730180843b9aca008509502f900082520894..."],"id":1}',
+                txRoleL1: 'Portfel podpisuje transakcję EIP-1559 i wysyła ją przez JSON-RPC do mempoola Ethereum.',
+                txRoleL2: 'Portfel podpisuje transakcję off-chain i przesyła ją bezpośrednio do Sekwencera L2.'
+            },
+            {
+                id: 'L2',
+                name: 'Warstwa 2 (L2) — Skalowanie, Rollupy i Kanały Stanu',
+                osi: 'ISO/OSI Warstwa 5–4 (Sesji i Transportu Stanu)',
+                color: '#06b6d4',
+                metrics: { tps: '2 000 – 40 000 TPS', finality: '~250 ms (Soft) / 7 dni lub ZK', cost: '~$0.001 – $0.02', trilemma: 'Skalowalność (dziedziczy bezpieczeństwo L1)' },
+                protocols: ['Optimistic Rollups (Arbitrum, Optimism)', 'ZK-Rollups (zkSync, Starknet)', 'EIP-4844 (Blobs)', 'State Channels'],
+                summary: 'Przenosi wykonanie transakcji poza główny łańcuch L1, osiągając tysiące TPS, a następnie publikuje skompresowane paczki danych (EIP-4844 Blobs) oraz dowody kryptograficzne (ZK-Proof / Fraud Proof) na L1.',
+                rawFrame: 'BlobTx(type: 0x03, max_fee_per_blob_gas: 10 gwei, blob_versioned_hashes: ["0x019a7f...e41c"])',
+                txRoleL1: 'Pominięta — transakcja rozliczana bezpośrednio w przestrzeni blokowej L1.',
+                txRoleL2: 'Sekwencer L2 natychmiast potwierdza transakcję (< 250 ms), kompresuje ją i tworzy dowód ZK/Optimistic.'
+            },
+            {
+                id: 'L1',
+                name: 'Warstwa 1 (L1) — Konsensus, EVM i Rozliczenia (Settlement)',
+                osi: 'ISO/OSI Warstwy 4–3 (Transportu i Sieci Logicznej)',
+                color: '#10b981',
+                metrics: { tps: '15 – 30 TPS (Ethereum)', finality: '~12.8 min (2 epoki PoS)', cost: '~$0.50 – $5.00', trilemma: 'Bezpieczeństwo + Decentralizacja' },
+                protocols: ['EVM (Ethereum Virtual Machine)', 'Merkle Patricia Trie', 'PoS (Casper FFG) / PoW', 'EIP-1559'],
+                summary: 'Główny łańcuch rozliczeniowy (Settlement & Data Availability). Odpowiada za wykonywanie bajtkodu smart kontraktów w EVM, aktualizację drzewa stanu Merkle Patricia Trie oraz finalizację bloków.',
+                rawFrame: 'BlockHeader(stateRoot: 0x8f2d...91a4, transactionsRoot: 0x56e8...c02b, gasUsed: 14,820,110)',
+                txRoleL1: 'Walidatory L1 wykonują bajtkod EVM, aktualizują Merkle Patricia Trie i finalizują blok.',
+                txRoleL2: 'Smart kontrakt weryfikatora na L1 sprawdza dowód ZK-Proof i utrwala Blob EIP-4844.'
+            },
+            {
+                id: 'L0',
+                name: 'Warstwa 0 (L0) — Infrastruktura P2P, Gossip i Mosty IBC',
+                osi: 'ISO/OSI Warstwy 3–1 (Sieci, Łącza Danych, Fizyczna)',
+                color: '#f59e0b',
+                metrics: { tps: 'Przepustowość P2P ~100 Mbps', finality: 'Propagacja Gossip < 1.5s', cost: 'Koszt łącza / Relayera', trilemma: 'Fundament sieciowy & Interoperacyjność' },
+                protocols: ['libp2p / DevP2P', 'GossipSub Protocol', 'Kademlia DHT', 'Cosmos IBC / Polkadot XCM'],
+                summary: 'Fundament sieciowy umożliwiający odkrywanie węzłów (Kademlia DHT), rozgłaszanie bloków bez centralnego serwera (libp2p GossipSub) oraz komunikację między niezależnymi łańcuchami (Cosmos IBC).',
+                rawFrame: 'libp2p::GossipSub(topic: "/eth2/beacon_block/ssz_snappy", peerId: "16Uiu2HAm9...", ttl: 64)',
+                txRoleL1: 'Protokół libp2p GossipSub rozgłasza transakcję i blok do wszystkich sąsiadów w sieci.',
+                txRoleL2: 'Węzły warstwy dostępności danych (DA) propagują paczki Blob pomiędzy walidatorami.'
+            }
+        ];
+
+        let selectedLayerId = 'L3';
+
+        function renderLayerStack(highlightIds = [], modeLabel = '') {
+            const list = document.getElementById('layer-stack-list');
+            list.innerHTML = '';
+
+            BLOCKCHAIN_LAYERS.forEach(layer => {
+                const isSelected = layer.id === selectedLayerId;
+                const isPacket = highlightIds.includes(layer.id);
+
+                const item = document.createElement('div');
+                item.className = `layer-stack-item ${isSelected ? 'active' : ''} ${isPacket ? 'packet-highlight' : ''}`;
+                item.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                        <span style="font-weight: 800; font-size: 0.92rem; color: ${layer.color};">${layer.name}</span>
+                        <span class="badge-mono">${layer.osi.split('(')[0].trim()}</span>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.2rem;">
+                        ${layer.protocols.map(p => `<span class="meta-chip" style="color: var(--text-secondary);">${p}</span>`).join('')}
+                    </div>
+                    ${isPacket ? `<div style="font-size: 0.76rem; color: #34d399; font-weight: 700; margin-top: 0.25rem;">⚡ ${modeLabel === 'L2' ? layer.txRoleL2 : layer.txRoleL1}</div>` : ''}
+                `;
+
+                item.addEventListener('click', () => {
+                    selectedLayerId = layer.id;
+                    renderLayerStack(highlightIds, modeLabel);
+                    renderLayerInspector();
+                });
+
+                list.appendChild(item);
+            });
+        }
+
+        function renderLayerInspector() {
+            const layer = BLOCKCHAIN_LAYERS.find(l => l.id === selectedLayerId) || BLOCKCHAIN_LAYERS[0];
+            document.getElementById('inspector-osi-badge').textContent = layer.osi;
+            document.getElementById('layer-inspector-body').innerHTML = `
+                <h3 style="font-size: 1.05rem; font-weight: 800; color: ${layer.color};">${layer.name}</h3>
+                <div style="background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 0.55rem 0.75rem; font-family: var(--font-mono); font-size: 0.75rem; color: #93c5fd;">
+                    Odpowiednik w modelu ISO/OSI: <strong>${layer.osi}</strong>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.45rem; font-family: var(--font-mono); font-size: 0.73rem;">
+                    <div style="background: var(--bg-card); padding: 0.45rem 0.6rem; border-radius: 5px;">Przepustowość: <strong style="color: #34d399;">${layer.metrics.tps}</strong></div>
+                    <div style="background: var(--bg-card); padding: 0.45rem 0.6rem; border-radius: 5px;">Finalizacja: <strong style="color: #93c5fd;">${layer.metrics.finality}</strong></div>
+                    <div style="background: var(--bg-card); padding: 0.45rem 0.6rem; border-radius: 5px;">Koszt opłat: <strong style="color: #fcd34d;">${layer.metrics.cost}</strong></div>
+                    <div style="background: var(--bg-card); padding: 0.45rem 0.6rem; border-radius: 5px;">Trylemat: <strong style="color: #c4b5fd;">${layer.metrics.trilemma}</strong></div>
+                </div>
+                <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.55;">${layer.summary}</p>
+                <div>
+                    <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 0.3rem;">Podgląd surowej ramki / struktury danych warstwy:</div>
+                    <div class="theory-code-snippet" style="font-size: 0.72rem; color: #98c379;">${escapeHtml(layer.rawFrame)}</div>
+                </div>
+                <div style="background: var(--bg-card); border-left: 3px solid #f59e0b; padding: 0.55rem 0.75rem; border-radius: 4px; font-size: 0.79rem;">
+                    <strong style="color: #fcd34d;">Ścieżka L1:</strong> ${layer.txRoleL1}
+                </div>
+                <div style="background: var(--bg-card); border-left: 3px solid #10b981; padding: 0.55rem 0.75rem; border-radius: 4px; font-size: 0.79rem;">
+                    <strong style="color: #34d399;">Ścieżka L2 Rollup:</strong> ${layer.txRoleL2}
+                </div>
+            `;
+        }
+
+        async function simulateCrossLayerFlow(type) {
+            const forward = type === 'L2' ? ['L3', 'L2', 'L1', 'L0'] : ['L3', 'L1', 'L0'];
+            const fullCycle = [...forward, ...[...forward].reverse().slice(1)];
+            for (const stepId of fullCycle) {
+                selectedLayerId = stepId;
+                renderLayerStack([stepId], type);
+                renderLayerInspector();
+                await new Promise(r => setTimeout(r, 520));
+            }
+            renderLayerStack(forward, type);
+        }
+
+        // --- Topologie P2P (SVG) ---
+        const P2P_TOPOLOGIES = {
+            mesh: {
+                title: '1. Czyste P2P Mesh (Bitcoin / Ethereum Gossip)',
+                desc: 'Każdy pełny węzeł (Full Node) utrzymuje połączenia z wieloma sąsiadami. Nowa transakcja lub blok rozchodzi się falowo (GossipSub) w czasie O(log N), zapewniając maksymalną odporność na cenzurę i brak pojedynczego punktu awarii.',
+                nodes: [
+                    { id: 'N1', label: 'Node 1', x: 160, y: 110, type: 'full' },
+                    { id: 'N2', label: 'Node 2', x: 380, y: 75, type: 'full' },
+                    { id: 'N3', label: 'Node 3', x: 600, y: 110, type: 'full' },
+                    { id: 'N4', label: 'Node 4', x: 150, y: 310, type: 'full' },
+                    { id: 'N5', label: 'Node 5', x: 380, y: 220, type: 'full' },
+                    { id: 'N6', label: 'Node 6', x: 610, y: 310, type: 'full' },
+                    { id: 'N7', label: 'Node 7', x: 380, y: 365, type: 'full' }
+                ],
+                edges: [
+                    ['N1', 'N2'], ['N2', 'N3'], ['N1', 'N5'], ['N2', 'N5'], ['N3', 'N5'],
+                    ['N1', 'N4'], ['N4', 'N5'], ['N5', 'N6'], ['N3', 'N6'], ['N4', 'N7'], ['N5', 'N7'], ['N6', 'N7']
+                ]
+            },
+            hybrid: {
+                title: '2. Hybrydowa DPoS (Walidatory + Węzły Lekkie SPV)',
+                desc: 'Rdzeń sieci stanowią super-węzły walidatorów (BP) połączone szybką siecią szkieletową, natomiast portfele mobilne (SPV Light Clients) pobierają wyłącznie nagłówki bloków i weryfikują transakcje dowodami Merkle.',
+                nodes: [
+                    { id: 'BP1', label: 'Validator 1', x: 270, y: 150, type: 'validator' },
+                    { id: 'BP2', label: 'Validator 2', x: 490, y: 150, type: 'validator' },
+                    { id: 'BP3', label: 'Validator 3', x: 380, y: 275, type: 'validator' },
+                    { id: 'SPV1', label: 'Portfel SPV 1', x: 110, y: 95, type: 'light' },
+                    { id: 'SPV2', label: 'Portfel SPV 2', x: 110, y: 245, type: 'light' },
+                    { id: 'SPV3', label: 'Portfel SPV 3', x: 650, y: 95, type: 'light' },
+                    { id: 'SPV4', label: 'Portfel SPV 4', x: 650, y: 245, type: 'light' }
+                ],
+                edges: [
+                    ['BP1', 'BP2'], ['BP2', 'BP3'], ['BP3', 'BP1'],
+                    ['SPV1', 'BP1'], ['SPV2', 'BP1'], ['SPV3', 'BP2'], ['SPV4', 'BP2'], ['SPV2', 'BP3']
+                ]
+            },
+            rollup: {
+                title: '3. Rollup Hub-and-Spoke (Sekwencer L2 + Walidatory L1)',
+                desc: 'Użytkownicy wysyłają transakcje do Sekwencera L2 (Hub), który porządkuje je w milisekundach, a następnie publikuje paczki danych (Blobs) i dowody ZK/Optimistic do walidatorów warstwy rozliczeniowej L1.',
+                nodes: [
+                    { id: 'L1A', label: 'Validator L1 #1', x: 260, y: 80, type: 'validator' },
+                    { id: 'L1B', label: 'Validator L1 #2', x: 500, y: 80, type: 'validator' },
+                    { id: 'SEQ', label: 'Sekwencer L2', x: 380, y: 225, type: 'hub' },
+                    { id: 'U1', label: 'dApp User 1', x: 150, y: 345, type: 'light' },
+                    { id: 'U2', label: 'dApp User 2', x: 300, y: 375, type: 'light' },
+                    { id: 'U3', label: 'dApp User 3', x: 460, y: 375, type: 'light' },
+                    { id: 'U4', label: 'dApp User 4', x: 610, y: 345, type: 'light' }
+                ],
+                edges: [
+                    ['L1A', 'L1B'], ['SEQ', 'L1A'], ['SEQ', 'L1B'], ['U1', 'SEQ'], ['U2', 'SEQ'], ['U3', 'SEQ'], ['U4', 'SEQ']
+                ]
+            },
+            ibc: {
+                title: '4. Multi-Chain Layer 0 (Cosmos IBC / Relay Hub)',
+                desc: 'Niezależne łańcuchy aplikacyjne (AppChains / Parachains) łączą się poprzez protokół IBC (Inter-Blockchain Communication) oraz przekaźniki (Relayers), zachowując własną suwerenność.',
+                nodes: [
+                    { id: 'HUB', label: 'Cosmos Hub L0', x: 380, y: 220, type: 'hub' },
+                    { id: 'CH1', label: 'Osmosis DEX', x: 165, y: 110, type: 'validator' },
+                    { id: 'CH2', label: 'Celestia DA', x: 595, y: 110, type: 'validator' },
+                    { id: 'CH3', label: 'dYdX Chain', x: 165, y: 335, type: 'validator' },
+                    { id: 'CH4', label: 'Injective', x: 595, y: 335, type: 'validator' }
+                ],
+                edges: [
+                    ['HUB', 'CH1'], ['HUB', 'CH2'], ['HUB', 'CH3'], ['HUB', 'CH4'], ['CH1', 'CH2']
+                ]
+            },
+            ring: {
+                title: '5. Pierścień BFT (Tendermint)',
+                desc: 'Walidatory wymieniają komunikaty głosowania (Pre-vote, Pre-commit) w strukturze pierścienia z połączeniami krzyżowymi, osiągając natychmiastową finalność bloku (Instant Finality) bez ryzyka forków przy < 1/3 wadliwych węzłów.',
+                nodes: [
+                    { id: 'V1', label: 'Val #1', x: 380, y: 75, type: 'validator' },
+                    { id: 'V2', label: 'Val #2', x: 555, y: 165, type: 'validator' },
+                    { id: 'V3', label: 'Val #3', x: 515, y: 340, type: 'validator' },
+                    { id: 'V4', label: 'Val #4', x: 245, y: 340, type: 'validator' },
+                    { id: 'V5', label: 'Val #5', x: 205, y: 165, type: 'validator' }
+                ],
+                edges: [
+                    ['V1', 'V2'], ['V2', 'V3'], ['V3', 'V4'], ['V4', 'V5'], ['V5', 'V1'],
+                    ['V1', 'V3'], ['V2', 'V4']
+                ]
+            }
+        };
+
+        const topoState = {
+            currentKey: 'mesh',
+            failedNodes: new Set(),
+            failedEdges: new Set(),
+            highlightedNodes: new Set(),
+            partitioned: false,
+            blockCounter: 100
+        };
+
+        function logTopo(msg, color = '#93c5fd') {
+            const box = document.getElementById('topo-console');
+            const line = document.createElement('div');
+            line.style.color = color;
+            line.textContent = `[${new Date().toLocaleTimeString('pl-PL')}] ${msg}`;
+            box.appendChild(line);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function renderP2pTopologySvg() {
+            const topo = P2P_TOPOLOGIES[topoState.currentKey];
+            document.getElementById('topo-title-badge').textContent = topo.title;
+            document.getElementById('topo-description-box').textContent = topo.desc;
+
+            const svg = document.getElementById('p2p-svg');
+            svg.innerHTML = '';
+
+            topo.edges.forEach(([uId, vId]) => {
+                const u = topo.nodes.find(n => n.id === uId);
+                const v = topo.nodes.find(n => n.id === vId);
+                const edgeKey = `${uId}-${vId}`;
+                const isBroken = topoState.failedEdges.has(edgeKey) || topoState.failedNodes.has(uId) || topoState.failedNodes.has(vId);
+
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', u.x);
+                line.setAttribute('y1', u.y);
+                line.setAttribute('x2', v.x);
+                line.setAttribute('y2', v.y);
+                line.setAttribute('stroke', isBroken ? '#ef4444' : '#334873');
+                line.setAttribute('stroke-width', isBroken ? '2.5' : '3');
+                if (isBroken) line.setAttribute('stroke-dasharray', '6,6');
+                line.style.cursor = 'pointer';
+
+                line.addEventListener('click', () => {
+                    if (topoState.failedEdges.has(edgeKey)) {
+                        topoState.failedEdges.delete(edgeKey);
+                        logTopo(`Przywrócono połączenie ${uId} ↔ ${vId}.`, '#34d399');
+                    } else {
+                        topoState.failedEdges.add(edgeKey);
+                        logTopo(`Przerwano łącze P2P ${uId} ↔ ${vId} (Rerouting aktywny).`, '#fca5a5');
+                    }
+                    renderP2pTopologySvg();
+                });
+
+                svg.appendChild(line);
+            });
+
+            topo.nodes.forEach((node, idx) => {
+                const isDown = topoState.failedNodes.has(node.id);
+                const isLit = topoState.highlightedNodes.has(node.id);
+                const fillMap = {
+                    full: '#1e3a8a',
+                    validator: '#065f46',
+                    hub: '#5b21b6',
+                    light: '#1e293b'
+                };
+                const strokeColor = isDown ? '#ef4444' : (isLit ? '#34d399' : '#60a5fa');
+
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.style.cursor = 'pointer';
+
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', node.x);
+                circle.setAttribute('cy', node.y);
+                circle.setAttribute('r', node.type === 'hub' ? '28' : '23');
+                circle.setAttribute('fill', isDown ? '#450a0a' : fillMap[node.type]);
+                circle.setAttribute('stroke', strokeColor);
+                circle.setAttribute('stroke-width', isLit ? '4.5' : '2.5');
+
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', node.x);
+                text.setAttribute('y', node.y + 4);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('fill', '#f8fafc');
+                text.setAttribute('font-size', '11');
+                text.setAttribute('font-family', 'monospace');
+                text.setAttribute('font-weight', 'bold');
+                text.textContent = isDown ? 'OFF' : node.id;
+
+                const tipText = topoState.partitioned
+                    ? (idx % 2 === 0 ? `#${topoState.blockCounter + 1}A` : `#${topoState.blockCounter + 1}B`)
+                    : `#${topoState.blockCounter}`;
+
+                const subLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                subLabel.setAttribute('x', node.x);
+                subLabel.setAttribute('y', node.y + 39);
+                subLabel.setAttribute('text-anchor', 'middle');
+                subLabel.setAttribute('fill', topoState.partitioned ? '#fcd34d' : '#94a3b8');
+                subLabel.setAttribute('font-size', '11');
+                subLabel.setAttribute('font-family', 'sans-serif');
+                subLabel.textContent = `${node.label} (${tipText})`;
+
+                g.appendChild(circle);
+                g.appendChild(text);
+                g.appendChild(subLabel);
+
+                g.addEventListener('click', () => {
+                    if (topoState.failedNodes.has(node.id)) {
+                        topoState.failedNodes.delete(node.id);
+                        logTopo(`Węzeł ${node.label} (${node.id}) powrócił online.`, '#34d399');
+                    } else {
+                        topoState.failedNodes.add(node.id);
+                        logTopo(`Awaria węzła ${node.label} (${node.id})!`, '#fca5a5');
+                    }
+                    renderP2pTopologySvg();
+                });
+
+                svg.appendChild(g);
+            });
+
+            const healthBadge = document.getElementById('topo-health-badge');
+            if (topoState.partitioned) {
+                healthBadge.textContent = `⚠ FORK: #${topoState.blockCounter + 1}A vs #${topoState.blockCounter + 1}B`;
+                healthBadge.style.color = '#fca5a5';
+            } else if (topoState.failedNodes.size > 0 || topoState.failedEdges.size > 0) {
+                healthBadge.textContent = `Degradacja: ${topoState.failedNodes.size} węzłów / ${topoState.failedEdges.size} łączy offline`;
+                healthBadge.style.color = '#fcd34d';
+            } else {
+                healthBadge.textContent = `✓ Sieć spójna • Wysokość #${topoState.blockCounter}`;
+                healthBadge.style.color = '#34d399';
+            }
+        }
+
+        async function runGossipPropagation(isBlock = false) {
+            const topo = P2P_TOPOLOGIES[topoState.currentKey];
+            topoState.highlightedNodes.clear();
+            const activeNodes = topo.nodes.filter(n => !topoState.failedNodes.has(n.id));
+            if (activeNodes.length === 0) return;
+
+            if (isBlock && !topoState.partitioned) {
+                topoState.blockCounter++;
+            }
+
+            const startNode = activeNodes[0];
+            const visited = new Set([startNode.id]);
+            let frontier = [startNode.id];
+
+            logTopo(
+                isBlock
+                    ? `🧱 Wyprodukowano blok #${topoState.blockCounter} w ${startNode.label} — propagacja P2P...`
+                    : `📡 Rozgłaszanie transakcji GossipSub z węzła ${startNode.label}...`,
+                '#93c5fd'
+            );
+
+            while (frontier.length > 0) {
+                frontier.forEach(id => topoState.highlightedNodes.add(id));
+                renderP2pTopologySvg();
+                await new Promise(r => setTimeout(r, 420));
+
+                const nextFrontier = [];
+                for (const curr of frontier) {
+                    topo.edges.forEach(([u, v]) => {
+                        const edgeKey = `${u}-${v}`;
+                        if (topoState.failedEdges.has(edgeKey)) return;
+                        const neighbor = u === curr ? v : (v === curr ? u : null);
+                        if (neighbor && !visited.has(neighbor) && !topoState.failedNodes.has(neighbor)) {
+                            visited.add(neighbor);
+                            nextFrontier.push(neighbor);
+                        }
+                    });
+                }
+                frontier = nextFrontier;
+            }
+
+            logTopo(`✓ Propagacja zakończona: dotarło do ${visited.size}/${activeNodes.length} aktywnych węzłów.`, '#34d399');
+            setTimeout(() => {
+                topoState.highlightedNodes.clear();
+                renderP2pTopologySvg();
+            }, 850);
+        }
+
+        function triggerNetworkPartition() {
+            const topo = P2P_TOPOLOGIES[topoState.currentKey];
+            topoState.partitioned = true;
+            topo.edges.slice(1, Math.max(3, Math.floor(topo.edges.length / 2))).forEach(([u, v]) => {
+                topoState.failedEdges.add(`${u}-${v}`);
+            });
+            renderP2pTopologySvg();
+            logTopo(`✂ NETWORK PARTITION! Sieć rozszczepiła się na dwa konkurencyjne bloki: #${topoState.blockCounter + 1}A oraz #${topoState.blockCounter + 1}B.`, '#fca5a5');
+        }
+
+        function healNetworkAndReorg() {
+            const wasPartitioned = topoState.partitioned;
+            topoState.failedNodes.clear();
+            topoState.failedEdges.clear();
+            topoState.highlightedNodes.clear();
+            topoState.partitioned = false;
+            if (wasPartitioned) {
+                topoState.blockCounter++;
+                logTopo(`🔄 CHAIN REORG! Połączono sieć — zastosowano regułę najdłuższego łańcucha, przyjęto blok #${topoState.blockCounter}A, odrzucono #${topoState.blockCounter}B.`, '#34d399');
+            } else {
+                logTopo('↺ Przywrócono wszystkie węzły i łącza sieciowe.', '#34d399');
+            }
+            renderP2pTopologySvg();
+        }
+
+        /**
+         * ====================================================================
+         * MODUŁ 4: KURS & PIASKOWNICA SOLIDITY (DOKŁADNIE 5 MODUŁÓW + EVM)
+         * ====================================================================
+         */
+        const SOLIDITY_LESSONS = [
+            {
+                id: 1,
+                fileName: '1_TypyDanych.sol',
+                title: '1. Struktura kontraktu i typy danych',
+                tags: ['pragma', 'uint256', 'bool', 'address', 'Storage'],
+                theory: `Każdy plik źródłowy Solidity zaczyna się od dyrektywy <code>pragma solidity ^0.8.20;</code>. Kliknij zakładki poniżej, aby porównać lokalizację pamięci (<strong>Storage vs Memory</strong>) oraz podstawowe typy danych w maszynie EVM:`,
+                interactiveTabs: [
+                    {
+                        label: 'Storage vs Memory',
+                        desc: '<strong>Storage</strong> to trwała pamięć zapisywana w stanie blockchaina (droga w gazie, zachowana między transakcjami). <strong>Memory</strong> to tymczasowa pamięć RAM czyszczona po zakończeniu wywołania funkcji.',
+                        snippet: `uint256 public persistedCount = 10; // STORAGE (trwały zapis na dysku EVM)\nfunction calc(string memory tempText) public pure { /* MEMORY (tymczasowy) */ }`,
+                        badges: ['Storage: ~20,000 Gas (SSTORE)', 'Memory: ~3 Gas (MLOAD/MSTORE)']
+                    },
+                    {
+                        label: 'uint256 / int256',
+                        desc: '<code>uint256</code> przechowuje liczby całkowite bez znaku (od 0 do 2²⁵⁶ - 1). <code>int256</code> obsługuje również liczby ujemne. Od Solidity 0.8.0 przepełnienie (overflow) automatycznie cofa transakcję.',
+                        snippet: `uint256 public tokenSupply = 1000000;\nint256 public temperatureDelta = -15;`,
+                        badges: ['Rozmiar: 32 bajty (1 slot)', 'Ochrona Overflow: Wbudowana']
+                    },
+                    {
+                        label: 'address & bool',
+                        desc: '<code>address</code> to 20-bajtowy identyfikator konta EOA lub smart kontraktu. <code>bool</code> przyjmuje wartość <code>true</code> lub <code>false</code> (domyślnie <code>false</code>).',
+                        snippet: `address public owner = 0x5B38Da6a701c568545dCfcB03FcB875f56beddC4;\nbool public isActive = true;`,
+                        badges: ['address: 20 bajtów', 'bool: 1 bajt (true / false)']
+                    },
+                    {
+                        label: 'bytes32 vs string',
+                        desc: '<code>bytes32</code> to stałowymiarowa tablica 32 bajtów — idealna na skróty kryptograficzne (np. <code>keccak256</code>). <code>string</code> to dynamiczny tekst UTF-8 o zmiennej długości.',
+                        snippet: `bytes32 public secretHash = 0x9c22ff5f21f0b81b113e63f7db6da94fedef11b2119b4088b89664fb9a3cb658;\nstring public greeting = "Witaj w EVM!";`,
+                        badges: ['bytes32: Stały koszt gazu', 'string: Dynamiczna alokacja']
+                    }
+                ],
+                quiz: {
+                    question: 'Która pamięć EVM zachowuje wartości zmiennych trwale pomiędzy kolejnymi transakcjami?',
+                    options: [
+                        { text: 'Storage', correct: true, explanation: 'Brawo! Storage zapisuje stan trwale w drzewie Merkle Patricia łańcucha.' },
+                        { text: 'Memory', correct: false, explanation: 'Memory istnieje tylko w trakcie wykonywania pojedynczej funkcji.' },
+                        { text: 'Calldata', correct: false, explanation: 'Calldata przechowuje wyłącznie niemodyfikowalne argumenty wejściowe wywołania.' }
+                    ]
+                },
+                challenge: 'Zadeklaruj publiczną zmienną logiczną <code>bool public isActive = true;</code> oraz dopisz funkcję <code>setNumber(uint256 _num)</code>, która zapisze nową wartość do zmiennej <code>storedNumber</code>.',
+                hint: 'Wewnątrz kontraktu dodaj: <code>bool public isActive = true;</code> oraz funkcję <code>function setNumber(uint256 _num) public { storedNumber = _num; }</code>.',
+                starterCode: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract TypyDanych {
+    // Zmienne stanowe zapisywane w pamięci Storage
+    uint256 public storedNumber = 42;
+    address public creator = 0x5B38Da6a701c568545dCfcB03FcB875f56beddC4;
+    string public greeting = "Witaj w EVM!";
+
+    // TODO 1: Zadeklaruj publiczną zmienną bool isActive = true;
+
+    // TODO 2: Dopisz funkcję setNumber(uint256 _num) public
+    function getNumber() public view returns (uint256) {
+        return storedNumber;
+    }
+}`,
+                solutionCode: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract TypyDanych {
+    // Zmienne stanowe zapisywane w pamięci Storage
+    uint256 public storedNumber = 42;
+    address public creator = 0x5B38Da6a701c568545dCfcB03FcB875f56beddC4;
+    string public greeting = "Witaj w EVM!";
+    bool public isActive = true;
+
+    function setNumber(uint256 _num) public {
+        storedNumber = _num;
+    }
+
+    function getNumber() public view returns (uint256) {
+        return storedNumber;
+    }
+}`,
+                validate: (code) => {
+                    if (!/bool\s+public\s+isActive\s*=\s*true\s*;/.test(code)) {
+                        return { ok: false, msg: 'Błąd zadania: Brakuje deklaracji "bool public isActive = true;" w kontrakcie.' };
+                    }
+                    if (!/function\s+setNumber\s*\(\s*uint256\s+/.test(code)) {
+                        return { ok: false, msg: 'Błąd zadania: Dopisz funkcję "function setNumber(uint256 _num) public".' };
+                    }
+                    return { ok: true };
+                }
+            },
+            {
+                id: 2,
+                fileName: '2_WidocznoscIStan.sol',
+                title: '2. Modyfikatory dostępu i widoczności funkcji',
+                tags: ['public', 'view', 'pure', 'payable'],
+                theory: `Każda funkcja w Solidity określa, <strong>kto</strong> może ją wywołać (widoczność) oraz <strong>jak</strong> wpływa na stan blockchaina i saldo ETH. Przełącz pigułki poniżej, aby zobaczyć różnice kolorów w Remix IDE:`,
+                interactiveTabs: [
+                    {
+                        label: 'view & pure (Niebieskie)',
+                        desc: '<code>view</code> tylko odczytuje zmienne ze Storage. <code>pure</code> nie czyta ani nie zapisuje stanu (wykonuje czyste obliczenia). Wywołania lokalne przez RPC są całkowicie darmowe (0 Gas)!',
+                        snippet: `function getTotalDonated() public view returns (uint256) { return totalDonated; }\nfunction multiply(uint256 a, uint256 b) public pure returns (uint256) { return a * b; }`,
+                        badges: ['Kolor w EVM: Niebieski (Call)', 'Koszt lokalny: 0 ETH']
+                    },
+                    {
+                        label: 'non-payable (Pomarańczowe)',
+                        desc: 'Domyślny tryb funkcji modyfikujących zmienne Storage bez przyjmowania ETH. Wymaga podpisania transakcji i opłacenia gazu. Wysłanie ETH (<code>msg.value > 0</code>) zakończy się błędem <code>revert</code>.',
+                        snippet: `function resetCounter() public {\n    totalDonated = 0; // Modyfikacja Storage wymaga transakcji\n}`,
+                        badges: ['Kolor w EVM: Pomarańczowy', 'Wymaga podpisu TX']
+                    },
+                    {
+                        label: 'payable (Czerwone)',
+                        desc: 'Słowo kluczowe <code>payable</code> odblokowuje możliwość przesyłania kryptowaluty ETH do kontraktu. Kwota w Wei jest dostępna w zmiennej globalnej <code>msg.value</code>.',
+                        snippet: `function fundContract() public payable {\n    totalDonated += msg.value; // Zwiększa saldo kontraktu\n}`,
+                        badges: ['Kolor w EVM: Czerwony', 'Odczytuje msg.value']
+                    },
+                    {
+                        label: 'public / external / internal / private',
+                        desc: '<code>public</code>: dostępna wszędzie. <code>external</code>: tylko spoza kontraktu (tańsza dla dużych tablic). <code>internal</code>: ten kontrakt i dziedziczące. <code>private</code>: wyłącznie ten kontrakt.',
+                        snippet: `function externalOnly() external pure returns (bool) { return true; }\nfunction _internalHelper() internal pure returns (uint256) { return 1; }`,
+                        badges: ['external: Calldata', 'private: Brak dostępu dla dzieci']
+                    }
+                ],
+                quiz: {
+                    question: 'Co stanie się, gdy wyślesz 1 ETH (msg.value > 0) do funkcji bez modyfikatora "payable"?',
+                    options: [
+                        { text: 'EVM odrzuci transakcję (revert)', correct: true, explanation: 'Dokładnie! Funkcje non-payable automatycznie odrzucają transakcje z niezerowym msg.value.' },
+                        { text: 'ETH zostanie spalone', correct: false, explanation: 'EVM nigdy nie spala przypadkowo wysłanego ETH — transakcja jest cofana.' },
+                        { text: 'Kontrakt przyjmie środki bez błędu', correct: false, explanation: 'Bez słowa kluczowego payable kompilator generuje strażnika odrzucającego wpłatę.' }
+                    ]
+                },
+                challenge: 'Dodaj czystą funkcję matematyczną <code>function multiply(uint256 a, uint256 b) public pure returns (uint256)</code> zwracającą <code>a * b</code> oraz płatną funkcję <code>function fundContract() public payable</code>.',
+                hint: 'Użyj <code>function multiply(uint256 a, uint256 b) public pure returns (uint256) { return a * b; }</code> oraz <code>function fundContract() public payable { totalDonated += msg.value; }</code>.',
+                starterCode: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract WidocznoscIStan {
+    uint256 public totalDonated = 0;
+
+    // Funkcja view - odczytuje zmienną ze Storage
+    function getTotalDonated() public view returns (uint256) {
+        return totalDonated;
+    }
+
+    // TODO 1: Dopisz funkcję multiply(uint256 a, uint256 b) z modyfikatorem pure
+
+    // TODO 2: Dopisz funkcję fundContract() z modyfikatorem payable
+}`,
+                solutionCode: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract WidocznoscIStan {
+    uint256 public totalDonated = 0;
+
+    function getTotalDonated() public view returns (uint256) {
+        return totalDonated;
+    }
+
+    function multiply(uint256 a, uint256 b) public pure returns (uint256) {
+        return a * b;
+    }
+
+    function fundContract() public payable {
+        totalDonated += msg.value;
+    }
+}`,
+                validate: (code) => {
+                    if (!/function\s+multiply\s*\([^)]*\)\s+public\s+pure/.test(code)) {
+                        return { ok: false, msg: 'Błąd zadania: Zdefiniuj funkcję "multiply(uint256 a, uint256 b) public pure".' };
+                    }
+                    if (!/function\s+fundContract\s*\(\s*\)\s+public\s+payable/.test(code)) {
+                        return { ok: false, msg: 'Błąd zadania: Zdefiniuj funkcję "fundContract() public payable".' };
+                    }
+                    return { ok: true };
+                }
+            },
+            {
+                id: 3,
+                fileName: '3_KolekcjeDanych.sol',
+                title: '3. Kolekcje danych (Structs, Arrays, Mappings)',
+                tags: ['struct', 'mapping', 'array[]', 'memory'],
+                theory: `Złożone aplikacje DeFi i NFT wymagają przechowywania wielu rekordów. Sprawdź w zakładkach poniżej, kiedy użyć tablicy (<code>array</code>), struktury (<code>struct</code>), a kiedy mapowania (<code>mapping</code>):`,
+                interactiveTabs: [
+                    {
+                        label: 'mapping (Klucz => Wartość)',
+                        desc: 'Tablica asocjacyjna obliczająca slot pamięci przez <code>keccak256(key . slot)</code>. Odczyt i zapis ma stały koszt O(1), ale po mapowaniu <strong>nie można iterować</strong> pętlą.',
+                        snippet: `mapping(address => uint256) public balances;\nbalances[msg.sender] += msg.value; // Domyślna wartość dla nieznanego klucza to 0`,
+                        badges: ['Złożoność: O(1)', 'Iteracja: Niemożliwa bez dodatkowej tablicy']
+                    },
+                    {
+                        label: 'struct (Własne rekordy)',
+                        desc: 'Pozwala grupować wiele pól różnych typów w jeden logiczny obiekt (np. profil użytkownika, ofertę na giełdzie lub propozycję w głosowaniu DAO).',
+                        snippet: `struct UserProfile {\n    string username;\n    uint256 level;\n}`,
+                        badges: ['Pakowanie slotów: Optymalizuje Gas', 'Tworzenie: UserProfile("Ala", 1)']
+                    },
+                    {
+                        label: 'Dynamiczne tablice []',
+                        desc: 'Tablice o zmiennym rozmiarze wspierają metody <code>.push()</code>, <code>.pop()</code> oraz właściwość <code>.length</code>. Indeksowanie zaczyna się od 0.',
+                        snippet: `UserProfile[] public profiles;\nprofiles.push(UserProfile(_name, 1)); // Dodaje nowy element na końcu`,
+                        badges: ['Getter publiczny wymaga indeksu uint256', 'Uwaga na pętle po dużych tablicach']
+                    }
+                ],
+                quiz: {
+                    question: 'Jaka jest domyślna wartość zwracana przez mapping(address => uint256) dla adresu, który nigdy wcześniej nie zapisał danych?',
+                    options: [
+                        { text: '0', correct: true, explanation: 'Zgadza się! W Solidity wszystkie nieużywane sloty Storage są wyzerowane (zwracają 0 / false).' },
+                        { text: 'null / undefined', correct: false, explanation: 'W Solidity nie istnieją wartości null ani undefined.' },
+                        { text: 'Transakcja kończy się błędem', correct: false, explanation: 'Odczyt nieistniejącego klucza z mapowania nigdy nie powoduje błędu.' }
+                    ]
+                },
+                challenge: 'Zadeklaruj mapowanie <code>mapping(address => uint256) public balances;</code> oraz dopisz funkcję <code>depositBalance() public payable</code>, która zwiększa <code>balances[msg.sender] += msg.value;</code>.',
+                hint: 'Dodaj <code>mapping(address => uint256) public balances;</code> oraz <code>function depositBalance() public payable { balances[msg.sender] += msg.value; }</code>.',
+                starterCode: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract KolekcjeDanych {
+    struct UserProfile {
+        string username;
+        uint256 level;
+    }
+
+    UserProfile[] public profiles;
+
+    // TODO 1: Zadeklaruj mapping(address => uint256) public balances;
+
+    function registerUser(string memory _name) public {
+        profiles.push(UserProfile(_name, 1));
+    }
+
+    // TODO 2: Dopisz funkcję depositBalance() public payable
+}`,
+                solutionCode: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract KolekcjeDanych {
+    struct UserProfile {
+        string username;
+        uint256 level;
+    }
+
+    UserProfile[] public profiles;
+    mapping(address => uint256) public balances;
+
+    function registerUser(string memory _name) public {
+        profiles.push(UserProfile(_name, 1));
+    }
+
+    function depositBalance() public payable {
+        balances[msg.sender] += msg.value;
+    }
+}`,
+                validate: (code) => {
+                    if (!/mapping\s*\(\s*address\s*=>\s*uint256\s*\)\s+public\s+balances\s*;/.test(code)) {
+                        return { ok: false, msg: 'Błąd zadania: Zadeklaruj "mapping(address => uint256) public balances;".' };
+                    }
+                    if (!/function\s+depositBalance\s*\(\s*\)\s+public\s+payable/.test(code)) {
+                        return { ok: false, msg: 'Błąd zadania: Dopisz funkcję "depositBalance() public payable".' };
+                    }
+                    return { ok: true };
+                }
+            },
+            {
+                id: 4,
+                fileName: '4_KontrolaIBledy.sol',
+                title: '4. Kontrola przepływu, błędy i modyfikatory',
+                tags: ['require', 'modifier', 'onlyOwner', 'msg.sender'],
+                theory: `Bezpieczeństwo w Web3 opiera się na atomowości transakcji — jeśli którykolwiek warunek zawiedzie, wszystkie zmiany stanu są cofane. Kliknij zakładki, aby poznać mechanizmy ochrony:`,
+                interactiveTabs: [
+                    {
+                        label: 'require() & revert()',
+                        desc: '<code>require(warunek, "Opis")</code> służy do walidacji danych wejściowych i uprawnień. Gdy warunek jest fałszywy, EVM cofa zmiany stanu i zwraca niewykorzystany gaz.',
+                        snippet: `require(msg.value > 0, "Kwota musi byc wieksza od 0");\nif (amount > limit) { revert("Przekroczono limit"); }`,
+                        badges: ['Atomowość: Cofnięcie całego TX', 'Zwrot niewykorzystanego Gas']
+                    },
+                    {
+                        label: 'modifier onlyOwner',
+                        desc: 'Modyfikator owija kod funkcji. Instrukcja specjalna <code>_;</code> oznacza miejsce, w którym zostanie wstawione i wykonane ciało chronionej funkcji.',
+                        snippet: `modifier onlyOwner() {\n    require(msg.sender == owner, "Brak uprawnien");\n    _; // Tutaj wykonuje sie kod funkcji\n}`,
+                        badges: ['Wzorzec kontroli dostępu', 'Wielokrotne użycie w wielu funkcjach']
+                    },
+                    {
+                        label: 'Zmienne globalne EVM',
+                        desc: 'W każdym kontekście wywołania dostępne są zmienne środowiska blokowego: <code>msg.sender</code> (adres wywołującego), <code>msg.value</code> (wysłane Wei) oraz <code>block.timestamp</code> (czas bloku w sekundach Unix).',
+                        snippet: `constructor() {\n    owner = msg.sender; // Tworca kontraktu staje sie wlascicielem\n}`,
+                        badges: ['msg.sender: address', 'block.timestamp: uint256']
+                    }
+                ],
+                quiz: {
+                    question: 'Co oznacza symbol "_;" wewnątrz definicji modyfikatora (modifier) w Solidity?',
+                    options: [
+                        { text: 'Miejsce wykonania ciała chronionej funkcji', correct: true, explanation: 'Tak! Kompilator wstawia kod funkcji dokładnie w miejscu wystąpienia symbolu "_;".' },
+                        { text: 'Zakończenie całego kontraktu (selfdestruct)', correct: false, explanation: 'Nie, "_;" to znacznik miejsca wstrzyknięcia kodu funkcji.' },
+                        { text: 'Pustą instrukcję ignorowaną przez kompilator', correct: false, explanation: 'Bez "_;" funkcja opatrzona modyfikatorem w ogóle by się nie wykonała.' }
+                    ]
+                },
+                challenge: 'Uzupełnij modyfikator <code>onlyOwner</code> instrukcją <code>require(msg.sender == owner, "Brak uprawnien");</code> oraz dopisz funkcję <code>withdrawAll() public onlyOwner</code> wypłacającą środki.',
+                hint: 'W modyfikatorze wpisz <code>require(msg.sender == owner, "Brak uprawnien"); _;</code>, a następnie utwórz funkcję <code>function withdrawAll() public onlyOwner { payable(owner).transfer(address(this).balance); }</code>.',
+                starterCode: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract KontrolaIBledy {
+    address public owner;
+    uint256 public vaultBalance = 0;
+
+    constructor() {
+        owner = msg.sender;
+    }
+
+    // TODO 1: Dodaj require(msg.sender == owner, "Brak uprawnien"); przed _;
+    modifier onlyOwner() {
+        _;
+    }
+
+    function deposit() public payable {
+        require(msg.value > 0, "Kwota musi byc wieksza od 0");
+        vaultBalance += msg.value;
+    }
+
+    // TODO 2: Dopisz funkcję withdrawAll() public onlyOwner
+}`,
+                solutionCode: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract KontrolaIBledy {
+    address public owner;
+    uint256 public vaultBalance = 0;
+
+    constructor() {
+        owner = msg.sender;
+    }
+
+    modifier onlyOwner() {
+        require(msg.sender == owner, "Brak uprawnien");
+        _;
+    }
+
+    function deposit() public payable {
+        require(msg.value > 0, "Kwota musi byc wieksza od 0");
+        vaultBalance += msg.value;
+    }
+
+    function withdrawAll() public onlyOwner {
+        vaultBalance = 0;
+        payable(owner).transfer(address(this).balance);
+    }
+}`,
+                validate: (code) => {
+                    if (!/require\s*\(\s*msg\.sender\s*==\s*owner/.test(code)) {
+                        return { ok: false, msg: 'Błąd zadania: Dodaj sprawdzenie "require(msg.sender == owner, ...)" w modyfikatorze.' };
+                    }
+                    if (!/function\s+withdrawAll\s*\(\s*\)\s+public\s+onlyOwner/.test(code)) {
+                        return { ok: false, msg: 'Błąd zadania: Dopisz funkcję "withdrawAll() public onlyOwner".' };
+                    }
+                    return { ok: true };
+                }
+            },
+            {
+                id: 5,
+                fileName: '5_ZdarzeniaEVM.sol',
+                title: '5. Zdarzenia (Events) i logi EVM',
+                tags: ['event', 'indexed', 'emit', 'Logs'],
+                theory: `Smart kontrakty nie mogą same wysyłać powiadomień HTTP do frontendu. Zamiast tego zapisują logi zdarzeń w strukturze paragonów transakcji (Transaction Receipts). Zbadaj szczegóły poniżej:`,
+                interactiveTabs: [
+                    {
+                        label: 'event & emit',
+                        desc: 'Deklaracja <code>event</code> definiuje schemat logu, a instrukcja <code>emit</code> zapisuje go w bloku. Zapis logu kosztuje ok. <strong>375 Gas + 8 Gas/bajt</strong> — ułamek ceny Storage!',
+                        snippet: `event FundsDeposited(address indexed sender, uint256 amount);\nemit FundsDeposited(msg.sender, msg.value);`,
+                        badges: ['Koszt: ~1,500 Gas (vs 20,000 Storage)', 'Odczyt: Ethers.js / Web3.js']
+                    },
+                    {
+                        label: 'Słowo kluczowe indexed',
+                        desc: 'Maksymalnie <strong>3 parametry</strong> w jednym zdarzeniu mogą mieć atrybut <code>indexed</code>. Trafiają one do tablicy <code>topics</code> filtra Blooma, co pozwala błyskawicznie wyszukać wszystkie transakcje danego użytkownika.',
+                        snippet: `event Transfer(address indexed from, address indexed to, uint256 value);\n// "from" i "to" można filtrować w zapytaniach RPC eth_getLogs`,
+                        badges: ['Limit: Maks. 3 parametry indexed', 'Przechowywanie: Topics (32 bajty)']
+                    }
+                ],
+                quiz: {
+                    question: 'Ile maksymalnie parametrów w jednym zdarzeniu (event) może posiadać atrybut "indexed"?',
+                    options: [
+                        { text: '3 parametry', correct: true, explanation: 'Tak! EVM udostępnia maksymalnie 4 tematy (topics), z czego pierwszy to sygnatura zdarzenia, a 3 pozostałe to parametry indexed.' },
+                        { text: '1 parametr', correct: false, explanation: 'Limit jest większy — np. standard ERC-20 indeksuje zarówno "from", jak i "to".' },
+                        { text: 'Bez ograniczeń', correct: false, explanation: 'EVM ogranicza liczbę indeksowanych tematów ze względu na rozmiar filtra Blooma w nagłówku bloku.' }
+                    ]
+                },
+                challenge: 'Zadeklaruj zdarzenie <code>event FundsDeposited(address indexed sender, uint256 amount);</code> i wyemituj je za pomocą <code>emit FundsDeposited(msg.sender, msg.value);</code> wewnątrz funkcji <code>contribute()</code>.',
+                hint: 'Dodaj <code>event FundsDeposited(address indexed sender, uint256 amount);</code> oraz w funkcji <code>contribute</code> dopisz <code>emit FundsDeposited(msg.sender, msg.value);</code>.',
+                starterCode: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract ZdarzeniaEVM {
+    uint256 public totalPool = 0;
+
+    // TODO 1: Zadeklaruj event FundsDeposited(address indexed sender, uint256 amount);
+
+    function contribute() public payable {
+        require(msg.value > 0, "Wyslij ETH");
+        totalPool += msg.value;
+
+        // TODO 2: Wyemituj zdarzenie FundsDeposited(msg.sender, msg.value)
+    }
+}`,
+                solutionCode: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract ZdarzeniaEVM {
+    uint256 public totalPool = 0;
+
+    event FundsDeposited(address indexed sender, uint256 amount);
+
+    function contribute() public payable {
+        require(msg.value > 0, "Wyslij ETH");
+        totalPool += msg.value;
+        emit FundsDeposited(msg.sender, msg.value);
+    }
+}`,
+                validate: (code) => {
+                    if (!/event\s+FundsDeposited\s*\(/.test(code)) {
+                        return { ok: false, msg: 'Błąd zadania: Zadeklaruj zdarzenie "event FundsDeposited(address indexed sender, uint256 amount);".' };
+                    }
+                    if (!/emit\s+FundsDeposited\s*\(/.test(code)) {
+                        return { ok: false, msg: 'Błąd zadania: Wywołaj "emit FundsDeposited(msg.sender, msg.value);" w funkcji contribute.' };
+                    }
+                    return { ok: true };
+                }
+            }
+        ];
+
+        const solState = {
+            currentLessonIndex: 0,
+            completedLessons: new Set(),
+            userCodes: {},
+            accounts: [
+                { address: '0x5B38Da6a701c568545dCfcB03FcB875f56beddC4', short: '0x5B38...eddC4', role: 'Owner', balanceEth: 100.0 },
+                { address: '0xAb8483F64d9C6d1EcF9b849Ae677dD3315835cb2', short: '0xAb84...35cb2', role: 'Użytkownik A', balanceEth: 50.0 },
+                { address: '0x4B20993Bc481177ec7E8f571ceCaE8A9e22C02db', short: '0x4B20...C02db', role: 'Użytkownik B', balanceEth: 25.0 }
+            ],
+            selectedAccountIndex: 0,
+            deployedContract: null
+        };
+
+        SOLIDITY_LESSONS.forEach(l => {
+            solState.userCodes[l.id] = l.starterCode;
+        });
+
+        function highlightSoliditySyntax(code) {
+            const escaped = escapeHtml(code);
+            const tokenRegex = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*")|\b(pragma|solidity|contract|function|returns|return|modifier|event|emit|struct|mapping|require|revert|error|if|else|for|while|constructor|memory|storage|calldata)\b|\b(uint256|uint|int256|int|bool|address|string|bytes32|bytes)\b|\b(public|private|internal|external|view|pure|payable|indexed|constant|immutable)\b|\b(0x[a-fA-F0-9]+|\d+)\b/g;
+
+            return escaped.replace(tokenRegex, (match, comment, str, kw, type, mod, num) => {
+                if (comment) return `<span class="tok-com">${comment}</span>`;
+                if (str) return `<span class="tok-str">${str}</span>`;
+                if (kw) return `<span class="tok-kw">${kw}</span>`;
+                if (type) return `<span class="tok-type">${type}</span>`;
+                if (mod) return `<span class="tok-mod">${mod}</span>`;
+                if (num) return `<span class="tok-num">${num}</span>`;
+                return match;
+            });
+        }
+
+        function syncSolEditorVisuals() {
+            const textarea = document.getElementById('sol-code-textarea');
+            const highlightLayer = document.getElementById('sol-highlight-layer');
+            const lineNumbers = document.getElementById('sol-line-numbers');
+
+            const val = textarea.value;
+            highlightLayer.innerHTML = highlightSoliditySyntax(val) + '\n';
+            const linesCount = val.split('\n').length;
+            lineNumbers.innerHTML = Array.from({ length: linesCount }, (_, i) => i + 1).join('<br>');
+        }
+
+        function extractBlockBody(code, openBraceEndIdx) {
+            let depth = 1;
+            let i = openBraceEndIdx;
+            while (i < code.length && depth > 0) {
+                if (code[i] === '{') depth++;
+                else if (code[i] === '}') depth--;
+                i++;
+            }
+            return code.slice(openBraceEndIdx, i - 1);
+        }
+
+        function parseSolidityContract(sourceCode) {
+            if (!/pragma\s+solidity\s+\^?0\.8\.\d+\s*;/.test(sourceCode)) {
+                return { error: 'ParserError: Brak lub nieprawidłowa dyrektywa "pragma solidity ^0.8.20;".' };
+            }
+
+            const contractMatch = sourceCode.match(/contract\s+([A-Za-z_]\w*)\s*\{/);
+            if (!contractMatch) {
+                return { error: 'ParserError: Nie znaleziono definicji "contract NazwaKontraktu { ... }".' };
+            }
+
+            const openBraces = (sourceCode.match(/\{/g) || []).length;
+            const closeBraces = (sourceCode.match(/\}/g) || []).length;
+            if (openBraces !== closeBraces) {
+                return { error: `ParserError: Niezgodna liczba nawiasów klamrowych ({: ${openBraces}, }: ${closeBraces}).` };
+            }
+
+            const contractName = contractMatch[1];
+            const deployerAddress = solState.accounts[solState.selectedAccountIndex].address;
+
+            const storageVars = {};
+            const mappings = {};
+            const arrays = {};
+            const publicGetters = [];
+
+            const cleanCode = sourceCode.replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+
+            const varRegex = /\b(uint256|uint|bool|address|string)\s+(public|private|internal)?\s*([A-Za-z_]\w*)(?:\s*=\s*([^;]+))?\s*;/g;
+            let m;
+            while ((m = varRegex.exec(cleanCode)) !== null) {
+                const [, type, vis, name, initRaw] = m;
+                let initVal = null;
+                if (initRaw !== undefined) {
+                    const trimmed = initRaw.trim();
+                    if (type.startsWith('uint')) initVal = Number(trimmed) || 0;
+                    else if (type === 'bool') initVal = trimmed === 'true';
+                    else if (type === 'string') initVal = trimmed.replace(/^"|"$/g, '');
+                    else if (type === 'address') initVal = trimmed;
+                } else {
+                    if (type.startsWith('uint')) initVal = 0;
+                    else if (type === 'bool') initVal = false;
+                    else if (type === 'string') initVal = '';
+                    else if (type === 'address') initVal = '0x0000000000000000000000000000000000000000';
+                }
+
+                if (name === 'owner' && /owner\s*=\s*msg\.sender/.test(cleanCode)) {
+                    initVal = deployerAddress;
+                }
+
+                storageVars[name] = { type, value: initVal, isPublic: vis === 'public' };
+                if (vis === 'public') {
+                    publicGetters.push({ name, kind: 'var', returnType: type });
+                }
+            }
+
+            const mapRegex = /mapping\s*\(\s*address\s*=>\s*uint256\s*\)\s+(public|private|internal)?\s*([A-Za-z_]\w*)\s*;/g;
+            while ((m = mapRegex.exec(cleanCode)) !== null) {
+                const [, vis, name] = m;
+                mappings[name] = {};
+                if (vis === 'public') {
+                    publicGetters.push({
+                        name,
+                        kind: 'mapping',
+                        params: [{ name: 'key', type: 'address' }],
+                        returnType: 'uint256'
+                    });
+                }
+            }
+
+            const arrRegex = /([A-Za-z_]\w*)\s*\[\s*\]\s+(public|private|internal)?\s*([A-Za-z_]\w*)\s*;/g;
+            while ((m = arrRegex.exec(cleanCode)) !== null) {
+                const [, itemType, vis, name] = m;
+                arrays[name] = [];
+                if (vis === 'public') {
+                    publicGetters.push({
+                        name,
+                        kind: 'array',
+                        params: [{ name: 'index', type: 'uint256' }],
+                        returnType: itemType
+                    });
+                }
+            }
+
+            const functions = [];
+            const fnRegex = /function\s+([A-Za-z_]\w*)\s*\(([^)]*)\)\s*(public|external)([^{]*)\{/g;
+            while ((m = fnRegex.exec(cleanCode)) !== null) {
+                const [, fnName, rawParams, , modifiersPart] = m;
+                const startIdx = m.index + m[0].length;
+                const body = extractBlockBody(cleanCode, startIdx);
+
+                const params = rawParams.trim()
+                    ? rawParams.split(',').map(p => {
+                        const parts = p.trim().split(/\s+/);
+                        return { type: parts[0], name: parts[parts.length - 1] };
+                    })
+                    : [];
+
+                let stateMutability = 'transact';
+                if (/\bpayable\b/.test(modifiersPart)) stateMutability = 'payable';
+                else if (/\b(view|pure)\b/.test(modifiersPart)) stateMutability = 'call';
+
+                const hasOnlyOwner = /\bonlyOwner\b/.test(modifiersPart);
+
+                functions.push({
+                    name: fnName,
+                    params,
+                    stateMutability,
+                    hasOnlyOwner,
+                    body
+                });
+            }
+
+            return {
+                contractName,
+                address: '0xd9145CCE52D386f254917e481eB44e9943F39138',
+                balanceWei: 0n,
+                storageVars,
+                mappings,
+                arrays,
+                publicGetters,
+                functions,
+                sourceCode: cleanCode
+            };
+        }
+
+        function logEvm(type, text) {
+            const consoleEl = document.getElementById('evm-console');
+            const labels = { tx: 'TX', call: 'CALL', event: 'EVENT', revert: 'REVERT' };
+            const entry = document.createElement('div');
+            entry.style.cssText = 'padding-bottom: 0.38rem; border-bottom: 1px solid rgba(255,255,255,0.05); line-height: 1.4;';
+            entry.innerHTML = `<span class="log-badge ${type}">${labels[type] || 'EVM'}</span><span>${escapeHtml(text)}</span>`;
+            consoleEl.appendChild(entry);
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+        }
+
+        async function executeContractMethod(methodSpec, argValues) {
+            const contract = solState.deployedContract;
+            if (!contract) return;
+
+            const caller = solState.accounts[solState.selectedAccountIndex];
+            const rawVal = parseFloat(document.getElementById('evm-tx-value').value) || 0;
+            const unit = document.getElementById('evm-tx-unit').value;
+            const msgValueWei = unit === 'ether'
+                ? BigInt(Math.round(rawVal * 1e9)) * 1_000_000_000n
+                : BigInt(Math.round(rawVal));
+            const msgValueEth = Number(msgValueWei) / 1e18;
+
+            const txHash = '0x' + await sha256Hex(`${Date.now()}|${caller.address}|${methodSpec.name}|${JSON.stringify(argValues)}`);
+
+            if (methodSpec.isGetter) {
+                let resultDisplay = '';
+                if (methodSpec.kind === 'var') {
+                    const v = contract.storageVars[methodSpec.name];
+                    resultDisplay = `${v.type}: ${v.value}`;
+                } else if (methodSpec.kind === 'mapping') {
+                    const addrKey = (argValues[0] || caller.address).trim();
+                    const val = contract.mappings[methodSpec.name][addrKey] ?? 0;
+                    resultDisplay = `uint256: ${val}`;
+                } else if (methodSpec.kind === 'array') {
+                    const idx = parseInt(argValues[0], 10) || 0;
+                    const item = contract.arrays[methodSpec.name][idx];
+                    resultDisplay = item ? JSON.stringify(item) : 'Revert: Array index out of bounds';
+                }
+
+                document.getElementById('evm-gas-badge').textContent = 'Gas: 2,400';
+                logEvm('call', `[CALL] ${methodSpec.name}() → ${resultDisplay}`);
+                return resultDisplay;
+            }
+
+            const fn = methodSpec.fn;
+
+            if (fn.hasOnlyOwner && contract.storageVars.owner) {
+                if (caller.address !== contract.storageVars.owner.value) {
+                    document.getElementById('evm-gas-badge').textContent = 'Gas: 21,400';
+                    logEvm('revert', `[REVERT] ${fn.name}() odrzucone przez modifier onlyOwner! (${caller.short} nie jest właścicielem).`);
+                    return 'REVERT: Brak uprawnień (onlyOwner)';
+                }
+            }
+
+            if (fn.stateMutability === 'payable' && msgValueEth > 0) {
+                if (caller.balanceEth < msgValueEth) {
+                    logEvm('revert', `[REVERT] Niewystarczające saldo ETH na koncie ${caller.short}.`);
+                    return 'REVERT: Insufficient funds';
+                }
+            } else if (fn.stateMutability !== 'payable' && msgValueWei > 0n) {
+                logEvm('revert', `[REVERT] Funkcja ${fn.name}() nie ma modyfikatora "payable" — nie przyjmuje ETH!`);
+                return 'REVERT: Non-payable function';
+            }
+
+            if (/require\s*\(\s*msg\.value\s*>\s*0/.test(fn.body) && msgValueWei <= 0n) {
+                document.getElementById('evm-gas-badge').textContent = 'Gas: 21,600';
+                logEvm('revert', `[REVERT] ${fn.name}(): Niespełnione require(msg.value > 0). Ustaw Value > 0.`);
+                return 'REVERT: msg.value == 0';
+            }
+
+            let returnOutput = null;
+            let gasUsed = fn.stateMutability === 'call' ? 2800 : 46500;
+
+            if (fn.name === 'setNumber' && contract.storageVars.storedNumber) {
+                contract.storageVars.storedNumber.value = Number(argValues[0]) || 0;
+            }
+            if (fn.name === 'getNumber' && contract.storageVars.storedNumber) {
+                returnOutput = `uint256: ${contract.storageVars.storedNumber.value}`;
+            }
+            if (fn.name === 'multiply') {
+                returnOutput = `uint256: ${(Number(argValues[0]) || 0) * (Number(argValues[1]) || 0)}`;
+            }
+            if (fn.name === 'getTotalDonated' && contract.storageVars.totalDonated) {
+                returnOutput = `uint256: ${contract.storageVars.totalDonated.value} Wei`;
+            }
+            if (fn.name === 'registerUser' && contract.arrays.profiles) {
+                const uname = (argValues[0] || 'Anonim').replace(/^"|"$/g, '');
+                contract.arrays.profiles.push({ username: uname, level: 1 });
+                gasUsed = 68200;
+            }
+            if (fn.name === 'depositBalance' && contract.mappings.balances) {
+                contract.mappings.balances[caller.address] = (contract.mappings.balances[caller.address] || 0) + Number(msgValueWei);
+            }
+            if (fn.name === 'withdrawAll') {
+                const contractEth = Number(contract.balanceWei) / 1e18;
+                caller.balanceEth = +(caller.balanceEth + contractEth).toFixed(4);
+                contract.balanceWei = 0n;
+                if (contract.storageVars.vaultBalance) contract.storageVars.vaultBalance.value = 0;
+                gasUsed = 34200;
+                logEvm('tx', `[WITHDRAW] Wypłacono ${contractEth.toFixed(4)} ETH ze skarbca na konto właściciela ${caller.short}.`);
+            }
+
+            if (fn.stateMutability === 'payable' && msgValueWei > 0n) {
+                caller.balanceEth = +(caller.balanceEth - msgValueEth).toFixed(4);
+                contract.balanceWei += msgValueWei;
+                if (contract.storageVars.totalDonated) contract.storageVars.totalDonated.value += Number(msgValueWei);
+                if (contract.storageVars.vaultBalance) contract.storageVars.vaultBalance.value += Number(msgValueWei);
+                if (contract.storageVars.totalPool) contract.storageVars.totalPool.value += Number(msgValueWei);
+            }
+
+            const emitMatches = [...fn.body.matchAll(/emit\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/g)];
+            emitMatches.forEach(em => {
+                const evName = em[1];
+                logEvm('event', `[EVENT] ${evName}(sender: ${caller.short}, value: ${msgValueEth} ETH)`);
+            });
+
+            document.getElementById('evm-gas-badge').textContent = `Gas: ${gasUsed.toLocaleString('pl-PL')}`;
+            if (fn.stateMutability === 'call') {
+                logEvm('call', `[CALL] ${fn.name}() → ${returnOutput || 'OK'} (Gas: ${gasUsed.toLocaleString('pl-PL')})`);
+            } else {
+                logEvm('tx', `[TX OK] ${fn.name}() | Hash: ${txHash.slice(0, 14)}... | Gas: ${gasUsed.toLocaleString('pl-PL')}`);
+            }
+
+            renderEvmAccounts();
+            renderEvmStorage();
+            return returnOutput;
+        }
+
+        function renderSolInteractiveTheory(lesson) {
+            const container = document.getElementById('sol-interactive-theory');
+            if (!container || !lesson.interactiveTabs) return;
+
+            let activeTabIdx = 0;
+
+            const renderContent = () => {
+                const tab = lesson.interactiveTabs[activeTabIdx];
+                const tabsHtml = lesson.interactiveTabs.map((t, idx) => `
+                    <button type="button" class="theory-pill ${idx === activeTabIdx ? 'active' : ''}" data-tab-idx="${idx}">
+                        ${escapeHtml(t.label)}
+                    </button>
+                `).join('');
+
+                const badgesHtml = (tab.badges || []).map(b => `<span class="meta-chip">${escapeHtml(b)}</span>`).join('');
+
+                const quizHtml = lesson.quiz ? `
+                    <div style="border-top: 1px dashed var(--border-subtle); padding-top: 0.55rem; display: flex; flex-direction: column; gap: 0.4rem;">
+                        <div style="font-size: 0.79rem; font-weight: 700; color: #e2e8f0;">⚡ Szybki test wiedzy: ${escapeHtml(lesson.quiz.question)}</div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+                            ${lesson.quiz.options.map((opt, idx) => `
+                                <button type="button" class="quiz-opt-btn" data-opt-idx="${idx}">${escapeHtml(opt.text)}</button>
+                            `).join('')}
+                        </div>
+                        <div class="quiz-feedback hidden" style="font-size: 0.76rem; font-weight: 600;"></div>
+                    </div>
+                ` : '';
+
+                container.innerHTML = `
+                    <div class="theory-tabs-bar">${tabsHtml}</div>
+                    <div style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.55; display: flex; flex-direction: column; gap: 0.45rem;">
+                        <div>${tab.desc}</div>
+                        <pre class="theory-code-snippet">${highlightSoliditySyntax(tab.snippet)}</pre>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">${badgesHtml}</div>
+                    </div>
+                    ${quizHtml}
+                `;
+
+                container.querySelectorAll('.theory-pill').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        activeTabIdx = parseInt(btn.getAttribute('data-tab-idx'), 10);
+                        renderContent();
+                    });
+                });
+
+                if (lesson.quiz) {
+                    const feedbackEl = container.querySelector('.quiz-feedback');
+                    container.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const optIdx = parseInt(btn.getAttribute('data-opt-idx'), 10);
+                            const opt = lesson.quiz.options[optIdx];
+                            container.querySelectorAll('.quiz-opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+                            btn.classList.add(opt.correct ? 'correct' : 'wrong');
+                            feedbackEl.textContent = (opt.correct ? '✓ ' : '✕ ') + opt.explanation;
+                            feedbackEl.style.color = opt.correct ? '#34d399' : '#fca5a5';
+                            feedbackEl.classList.remove('hidden');
+                        });
+                    });
+                }
+            };
+
+            renderContent();
+        }
+
+        function renderSolLessonsSidebar() {
+            const listEl = document.getElementById('sol-lessons-list');
+            listEl.innerHTML = '';
+
+            SOLIDITY_LESSONS.forEach((lesson, idx) => {
+                const isActive = idx === solState.currentLessonIndex;
+                const isDone = solState.completedLessons.has(lesson.id);
+
+                const item = document.createElement('div');
+                item.className = `lesson-item ${isActive ? 'active' : ''} ${isDone ? 'completed' : ''}`;
+                item.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-family: var(--font-mono); font-size: 0.71rem; font-weight: 700; color: #60a5fa;">MODUŁ 0${lesson.id}</span>
+                        ${isDone ? '<span style="font-size: 0.7rem; font-weight: 700; padding: 0.08rem 0.4rem; border-radius: 999px; background: rgba(16,185,129,0.16); color: #34d399;">✓ Ukończono</span>' : ''}
+                    </div>
+                    <div style="font-size: 0.86rem; font-weight: 700; color: var(--text-primary); line-height: 1.35;">${lesson.title}</div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.28rem; margin-top: 0.1rem;">
+                        ${lesson.tags.map(t => `<span style="font-family: var(--font-mono); font-size: 0.66rem; padding: 0.06rem 0.35rem; border-radius: 4px; background: var(--bg-input); color: var(--text-secondary);">${t}</span>`).join('')}
+                    </div>
+                `;
+
+                item.addEventListener('click', () => selectSolLesson(idx));
+                listEl.appendChild(item);
+            });
+
+            const done = solState.completedLessons.size;
+            const total = SOLIDITY_LESSONS.length;
+            const pct = Math.round((done / total) * 100);
+            document.getElementById('sol-progress-text').textContent = `${done} / ${total} ukończonych (${pct}%)`;
+            document.getElementById('sol-progress-fill').style.width = `${pct}%`;
+        }
+
+        function selectSolLesson(index) {
+            const prevLesson = SOLIDITY_LESSONS[solState.currentLessonIndex];
+            const textarea = document.getElementById('sol-code-textarea');
+            if (prevLesson && textarea) {
+                solState.userCodes[prevLesson.id] = textarea.value;
+            }
+
+            solState.currentLessonIndex = index;
+            const lesson = SOLIDITY_LESSONS[index];
+
+            document.getElementById('sol-active-badge').textContent = `Lekcja ${lesson.id}/${SOLIDITY_LESSONS.length}`;
+            document.getElementById('sol-filename-badge').textContent = lesson.fileName;
+            document.getElementById('sol-editor-tab').textContent = `📄 ${lesson.fileName}`;
+            document.getElementById('sol-lesson-heading').textContent = lesson.title;
+            document.getElementById('sol-lesson-theory').innerHTML = lesson.theory;
+            renderSolInteractiveTheory(lesson);
+            document.getElementById('sol-lesson-challenge').innerHTML = lesson.challenge;
+
+            const hintBox = document.getElementById('sol-hint-box');
+            hintBox.classList.add('hidden');
+            hintBox.innerHTML = `<strong>💡 Podpowiedź:</strong> ${lesson.hint}`;
+
+            textarea.value = solState.userCodes[lesson.id];
+            syncSolEditorVisuals();
+
+            const banner = document.getElementById('sol-compiler-banner');
+            banner.className = 'compiler-banner ok';
+            document.getElementById('sol-compiler-msg').textContent = '✓ Gotowy do kompilacji. Kliknij „Kompiluj i Wdróż (Deploy)”, aby przetestować rozwiązanie.';
+            renderSolLessonsSidebar();
+        }
+
+        function renderEvmAccounts() {
+            const select = document.getElementById('evm-account-select');
+            select.innerHTML = solState.accounts.map((acc, idx) => `
+                <option value="${idx}" ${idx === solState.selectedAccountIndex ? 'selected' : ''}>
+                    ${acc.short} (${acc.role}) — ${acc.balanceEth.toFixed(2)} ETH
+                </option>
+            `).join('');
+            document.getElementById('evm-acc-role').textContent = solState.accounts[solState.selectedAccountIndex].role;
+        }
+
+        function renderEvmDeployedContract() {
+            const contract = solState.deployedContract;
+            const container = document.getElementById('evm-methods-list');
+            const addrBadge = document.getElementById('evm-contract-addr');
+
+            if (!contract) {
+                addrBadge.textContent = 'Brak wdrożenia';
+                container.innerHTML = '<div style="font-size: 0.77rem; color: var(--text-muted);">Skompiluj i wdróż kontrakt, aby wywoływać jego funkcje.</div>';
+                return;
+            }
+
+            addrBadge.textContent = `${contract.contractName} (${contract.address.slice(0, 8)}...)`;
+            container.innerHTML = '';
+
+            const addMethodRow = (spec, label, btnClass, params) => {
+                const row = document.createElement('div');
+                row.style.cssText = 'display: flex; flex-direction: column; gap: 0.32rem; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 0.48rem;';
+                const inputsHtml = (params || []).map((p, i) => `
+                    <input type="text" class="input-dark evm-param-inp" data-pidx="${i}" placeholder="${p.type} ${p.name}" style="flex: 1; min-width: 0; padding: 0.34rem 0.5rem; font-size: 0.73rem;">
+                `).join('');
+
+                row.innerHTML = `
+                    <div style="display: flex; gap: 0.42rem; align-items: stretch;">
+                        <button type="button" class="btn-evm ${btnClass}">${label}</button>
+                        ${inputsHtml}
+                    </div>
+                    <div class="evm-ret-box hidden" style="font-family: var(--font-mono); font-size: 0.72rem; color: #34d399; background: rgba(16,185,129,0.08); padding: 0.24rem 0.48rem; border-radius: 4px; word-break: break-all;"></div>
+                `;
+
+                const btn = row.querySelector('.btn-evm');
+                const retBox = row.querySelector('.evm-ret-box');
+                btn.addEventListener('click', async () => {
+                    const args = Array.from(row.querySelectorAll('.evm-param-inp')).map(inp => inp.value);
+                    const output = await executeContractMethod(spec, args);
+                    if (output !== null && output !== undefined) {
+                        retBox.textContent = `↳ ${output}`;
+                        retBox.classList.remove('hidden');
+                    } else {
+                        retBox.classList.add('hidden');
+                    }
+                });
+
+                container.appendChild(row);
+            };
+
+            contract.functions.forEach(fn => addMethodRow({ isGetter: false, fn }, fn.name, fn.stateMutability, fn.params));
+            contract.publicGetters.forEach(g => addMethodRow({ isGetter: true, ...g }, g.name, 'call', g.params));
+
+            renderEvmStorage();
+        }
+
+        function renderEvmStorage() {
+            const contract = solState.deployedContract;
+            const listEl = document.getElementById('evm-storage-list');
+            const balBadge = document.getElementById('evm-contract-balance');
+
+            if (!contract) {
+                balBadge.textContent = 'Saldo: 0 ETH';
+                listEl.innerHTML = '<div style="color: var(--text-muted); font-size: 0.74rem;">Brak aktywnego Storage.</div>';
+                return;
+            }
+
+            const ethBal = (Number(contract.balanceWei) / 1e18).toFixed(4);
+            balBadge.textContent = `Saldo: ${ethBal} ETH`;
+
+            const rows = [];
+            Object.entries(contract.storageVars).forEach(([key, info]) => {
+                let displayVal = String(info.value);
+                if (info.type === 'address' && displayVal.length > 16) {
+                    displayVal = `${displayVal.slice(0, 8)}...${displayVal.slice(-4)}`;
+                }
+                rows.push(`
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.32rem 0.52rem; background: var(--bg-card); border-radius: 5px;">
+                        <span style="color: #7dd3fc;">${key} <small style="color: var(--text-muted);">(${info.type})</small></span>
+                        <span style="color: #e2e8f0; font-weight: 700;">${escapeHtml(displayVal)}</span>
+                    </div>
+                `);
+            });
+
+            Object.entries(contract.mappings).forEach(([mapName, mapObj]) => {
+                const entries = Object.entries(mapObj);
+                const summary = entries.length === 0 ? '{ puste }' : entries.map(([addr, val]) => `${addr.slice(0, 6)}..: ${val}`).join(', ');
+                rows.push(`
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.32rem 0.52rem; background: var(--bg-card); border-radius: 5px;">
+                        <span style="color: #7dd3fc;">${mapName} <small style="color: var(--text-muted);">(mapping)</small></span>
+                        <span style="color: #e2e8f0; font-weight: 700;">${escapeHtml(summary)}</span>
+                    </div>
+                `);
+            });
+
+            Object.entries(contract.arrays).forEach(([arrName, arr]) => {
+                rows.push(`
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.32rem 0.52rem; background: var(--bg-card); border-radius: 5px;">
+                        <span style="color: #7dd3fc;">${arrName} <small style="color: var(--text-muted);">(len: ${arr.length})</small></span>
+                        <span style="color: #e2e8f0; font-weight: 700;">${arr.length > 0 ? escapeHtml(JSON.stringify(arr[arr.length - 1])) : '[]'}</span>
+                    </div>
+                `);
+            });
+
+            listEl.innerHTML = rows.join('') || '<div style="color: var(--text-muted);">Brak zmiennych Storage.</div>';
+        }
+
+        async function handleSolCompileAndDeploy() {
+            const lesson = SOLIDITY_LESSONS[solState.currentLessonIndex];
+            const code = document.getElementById('sol-code-textarea').value;
+            solState.userCodes[lesson.id] = code;
+
+            const banner = document.getElementById('sol-compiler-banner');
+            const msgEl = document.getElementById('sol-compiler-msg');
+
+            const parsed = parseSolidityContract(code);
+            if (parsed.error) {
+                banner.className = 'compiler-banner err';
+                msgEl.textContent = `✕ ${parsed.error}`;
+                logEvm('revert', `Kompilacja nieudana: ${parsed.error}`);
+                return;
+            }
+
+            const check = lesson.validate(code);
+            if (!check.ok) {
+                banner.className = 'compiler-banner err';
+                msgEl.textContent = `⚠ ${check.msg}`;
+                logEvm('revert', check.msg);
+                return;
+            }
+
+            solState.deployedContract = parsed;
+            solState.completedLessons.add(lesson.id);
+
+            const deployHash = '0x' + await sha256Hex(`DEPLOY|${parsed.contractName}|${Date.now()}`);
+            const deployGas = 148500 + parsed.functions.length * 18400;
+
+            banner.className = 'compiler-banner ok';
+            msgEl.textContent = `✓ Skompilowano pomyślnie! Kontrakt "${parsed.contractName}" wdrożony w EVM (Zadanie zaliczone!).`;
+            document.getElementById('evm-gas-badge').textContent = `Gas: ${deployGas.toLocaleString('pl-PL')}`;
+            logEvm('tx', `[DEPLOY] Kontrakt ${parsed.contractName} wdrożony (${parsed.address.slice(0, 12)}...) | Tx: ${deployHash.slice(0, 14)}...`);
+
+            renderSolLessonsSidebar();
+            renderEvmDeployedContract();
+        }
+
+        /**
+         * ====================================================================
+         * INICJALIZACJA WSZYSTKICH 4 MODUŁÓW PRZY STARCIE APLIKACJI
+         * ====================================================================
+         */
+        window.addEventListener('DOMContentLoaded', async () => {
+            // --- Init Moduł 1: PoW ---
+            powState.singleChain = await createInitialChain(powState.difficulty);
+            for (const key of ['A', 'B', 'C']) {
+                powState.peers[key].chain = JSON.parse(JSON.stringify(powState.singleChain));
+            }
+            await renderSinglePowChain();
+
+            document.getElementById('pow-mode-single').addEventListener('click', async () => {
+                powState.mode = 'single';
+                document.getElementById('pow-mode-single').classList.add('active-pill');
+                document.getElementById('pow-mode-network').classList.remove('active-pill');
+                document.getElementById('pow-single-view').classList.remove('hidden');
+                document.getElementById('pow-network-view').classList.add('hidden');
+                await renderSinglePowChain();
+            });
+
+            document.getElementById('pow-mode-network').addEventListener('click', async () => {
+                powState.mode = 'network';
+                document.getElementById('pow-mode-network').classList.add('active-pill');
+                document.getElementById('pow-mode-single').classList.remove('active-pill');
+                document.getElementById('pow-network-view').classList.remove('hidden');
+                document.getElementById('pow-single-view').classList.add('hidden');
+                await renderDistributedPowNetwork();
+            });
+
+            document.getElementById('pow-difficulty').addEventListener('change', async (e) => {
+                powState.difficulty = parseInt(e.target.value, 10);
+                if (powState.mode === 'single') await renderSinglePowChain();
+                else await renderDistributedPowNetwork();
+            });
+
+            document.getElementById('pow-add-block').addEventListener('click', async () => {
+                const chain = powState.singleChain;
+                const prev = chain[chain.length - 1];
+                const newBlk = {
+                    index: chain.length,
+                    timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19),
+                    data: `Nowa transakcja #${chain.length}: Ewa -> Alicja: ${(chain.length * 1.5).toFixed(1)} BTC`,
+                    prevHash: prev.hash,
+                    nonce: 0,
+                    hash: ''
+                };
+                await mineSingleBlockObject(newBlk, powState.difficulty);
+                chain.push(newBlk);
+                await renderSinglePowChain();
+            });
+
+            document.getElementById('pow-repair-all').addEventListener('click', async () => {
+                const chain = powState.singleChain;
+                for (let i = 0; i < chain.length; i++) {
+                    chain[i].prevHash = i === 0 ? '0'.repeat(64) : chain[i - 1].hash;
+                    await mineSingleBlockObject(chain[i], powState.difficulty);
+                }
+                await renderSinglePowChain();
+            });
+
+            document.getElementById('pow-reset').addEventListener('click', async () => {
+                powState.singleChain = await createInitialChain(powState.difficulty);
+                for (const key of ['A', 'B', 'C']) {
+                    powState.peers[key].chain = JSON.parse(JSON.stringify(powState.singleChain));
+                }
+                if (powState.mode === 'single') await renderSinglePowChain();
+                else await renderDistributedPowNetwork();
+            });
+
+            document.getElementById('pow-net-add-block').addEventListener('click', async () => {
+                const baseChain = powState.peers.A.chain;
+                const prev = baseChain[baseChain.length - 1];
+                const newBlk = {
+                    index: baseChain.length,
+                    timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19),
+                    data: `Blok sieciowy #${baseChain.length} (Broadcast P2P)`,
+                    prevHash: prev.hash,
+                    nonce: 0,
+                    hash: ''
+                };
+                await mineSingleBlockObject(newBlk, powState.difficulty);
+                for (const key of ['A', 'B', 'C']) {
+                    powState.peers[key].chain.push(JSON.parse(JSON.stringify(newBlk)));
+                }
+                await renderDistributedPowNetwork();
+            });
+
+            document.getElementById('pow-net-sync').addEventListener('click', async () => {
+                const hashes = ['A', 'B', 'C'].map(k => powState.peers[k].chain[powState.peers[k].chain.length - 1].hash);
+                let majorityChain = powState.peers.A.chain;
+                if (hashes[1] === hashes[2]) majorityChain = powState.peers.B.chain;
+
+                for (const key of ['A', 'B', 'C']) {
+                    powState.peers[key].chain = JSON.parse(JSON.stringify(majorityChain));
+                }
+                await renderDistributedPowNetwork();
+            });
+
+            // --- Init Moduł 2: PoS ---
+            renderPosModule();
+            document.getElementById('pos-propose-btn').addEventListener('click', proposePosBlock);
+            document.getElementById('pos-slash-btn').addEventListener('click', simulatePosSlashing);
+
+            document.getElementById('pos-auto-btn').addEventListener('click', (e) => {
+                if (posState.autoTimer) {
+                    clearInterval(posState.autoTimer);
+                    posState.autoTimer = null;
+                    e.target.textContent = '▶ Auto-symulacja (co 3 sek.): WYŁ';
+                } else {
+                    proposePosBlock();
+                    posState.autoTimer = setInterval(proposePosBlock, 3000);
+                    e.target.textContent = '⏸ Auto-symulacja (co 3 sek.): WŁ';
+                }
+            });
+
+            document.getElementById('pos-reset-btn').addEventListener('click', () => {
+                if (posState.autoTimer) {
+                    clearInterval(posState.autoTimer);
+                    posState.autoTimer = null;
+                    document.getElementById('pos-auto-btn').textContent = '▶ Auto-symulacja (co 3 sek.): WYŁ';
+                }
+                posState.validators = [
+                    { id: 'v1', name: 'Alicja', balance: 240, stake: 160, color: '#3b82f6', blocksWon: 0, slashed: false },
+                    { id: 'v2', name: 'Bartek', balance: 180, stake: 120, color: '#10b981', blocksWon: 0, slashed: false },
+                    { id: 'v3', name: 'Celina', balance: 150, stake: 90, color: '#8b5cf6', blocksWon: 0, slashed: false },
+                    { id: 'v4', name: 'Dawid', balance: 120, stake: 80, color: '#f59e0b', blocksWon: 0, slashed: false },
+                    { id: 'v5', name: 'Ewa', balance: 100, stake: 50, color: '#06b6d4', blocksWon: 0, slashed: false }
+                ];
+                posState.blockHeight = 0;
+                posState.lastElectedId = null;
+                posState.lastSlashedId = null;
+                document.getElementById('pos-blocks-feed').innerHTML = '';
+                renderPosModule();
+            });
+
+            // --- Init Moduł 3: Warstwy & Topologie P2P ---
+            renderLayerStack();
+            renderLayerInspector();
+            renderP2pTopologySvg();
+            logTopo('Zainicjalizowano symulator topologii sieci P2P.', '#34d399');
+
+            document.getElementById('layers-sub-stack').addEventListener('click', () => {
+                document.getElementById('layers-sub-stack').classList.add('active-pill');
+                document.getElementById('layers-sub-topo').classList.remove('active-pill');
+                document.getElementById('subview-layer-stack').classList.remove('hidden');
+                document.getElementById('subview-p2p-topology').classList.add('hidden');
+                document.getElementById('layers-stack-controls').classList.remove('hidden');
+                document.getElementById('layers-topo-controls').classList.add('hidden');
+            });
+
+            document.getElementById('layers-sub-topo').addEventListener('click', () => {
+                document.getElementById('layers-sub-topo').classList.add('active-pill');
+                document.getElementById('layers-sub-stack').classList.remove('active-pill');
+                document.getElementById('subview-p2p-topology').classList.remove('hidden');
+                document.getElementById('subview-layer-stack').classList.add('hidden');
+                document.getElementById('layers-topo-controls').classList.remove('hidden');
+                document.getElementById('layers-stack-controls').classList.add('hidden');
+            });
+
+            document.getElementById('sim-tx-l1').addEventListener('click', () => simulateCrossLayerFlow('L1'));
+            document.getElementById('sim-tx-l2').addEventListener('click', () => simulateCrossLayerFlow('L2'));
+
+            document.getElementById('topo-selector').addEventListener('change', (e) => {
+                topoState.currentKey = e.target.value;
+                topoState.failedNodes.clear();
+                topoState.failedEdges.clear();
+                topoState.highlightedNodes.clear();
+                topoState.partitioned = false;
+                renderP2pTopologySvg();
+                logTopo(`Przełączono architekturę sieci na: ${P2P_TOPOLOGIES[topoState.currentKey].title}`, '#93c5fd');
+            });
+
+            document.getElementById('topo-gossip-btn').addEventListener('click', () => runGossipPropagation(false));
+            document.getElementById('topo-block-btn').addEventListener('click', () => runGossipPropagation(true));
+            document.getElementById('topo-partition-btn').addEventListener('click', triggerNetworkPartition);
+            document.getElementById('topo-reset-btn').addEventListener('click', healNetworkAndReorg);
+
+            // --- Init Moduł 4: Kurs & Piaskownica Solidity (5 modułów) ---
+            const solTextarea = document.getElementById('sol-code-textarea');
+            const solHighlight = document.getElementById('sol-highlight-layer');
+            const solLines = document.getElementById('sol-line-numbers');
+
+            solTextarea.addEventListener('input', () => {
+                syncSolEditorVisuals();
+                const curr = SOLIDITY_LESSONS[solState.currentLessonIndex];
+                solState.userCodes[curr.id] = solTextarea.value;
+            });
+
+            solTextarea.addEventListener('scroll', () => {
+                solHighlight.scrollTop = solTextarea.scrollTop;
+                solHighlight.scrollLeft = solTextarea.scrollLeft;
+                solLines.scrollTop = solTextarea.scrollTop;
+            });
+
+            solTextarea.addEventListener('keydown', (e) => {
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    const start = solTextarea.selectionStart;
+                    const end = solTextarea.selectionEnd;
+                    solTextarea.value = solTextarea.value.substring(0, start) + '    ' + solTextarea.value.substring(end);
+                    solTextarea.selectionStart = solTextarea.selectionEnd = start + 4;
+                    syncSolEditorVisuals();
+                }
+            });
+
+            document.getElementById('sol-btn-hint').addEventListener('click', () => {
+                const hintBox = document.getElementById('sol-hint-box');
+                const lesson = SOLIDITY_LESSONS[solState.currentLessonIndex];
+                if (hintBox.classList.contains('hidden')) {
+                    hintBox.classList.remove('hidden');
+                } else {
+                    solTextarea.value = lesson.solutionCode;
+                    solState.userCodes[lesson.id] = lesson.solutionCode;
+                    syncSolEditorVisuals();
+                    const banner = document.getElementById('sol-compiler-banner');
+                    banner.className = 'compiler-banner ok';
+                    document.getElementById('sol-compiler-msg').textContent = '💡 Wstawiono wzorcowe rozwiązanie. Kliknij „Kompiluj i Wdróż (Deploy)”.';
+                }
+            });
+
+            document.getElementById('sol-btn-reset').addEventListener('click', () => {
+                const lesson = SOLIDITY_LESSONS[solState.currentLessonIndex];
+                solTextarea.value = lesson.starterCode;
+                solState.userCodes[lesson.id] = lesson.starterCode;
+                syncSolEditorVisuals();
+            });
+
+            document.getElementById('sol-btn-deploy').addEventListener('click', handleSolCompileAndDeploy);
+
+            document.getElementById('evm-account-select').addEventListener('change', (e) => {
+                solState.selectedAccountIndex = parseInt(e.target.value, 10);
+                renderEvmAccounts();
+                const acc = solState.accounts[solState.selectedAccountIndex];
+                logEvm('call', `Przełączono aktywne konto msg.sender na ${acc.short} (${acc.role}).`);
+            });
+
+            document.getElementById('evm-clear-log').addEventListener('click', () => {
+                document.getElementById('evm-console').innerHTML = '';
+            });
+
+            renderEvmAccounts();
+            renderEvmStorage();
+            selectSolLesson(0);
+            logEvm('tx', 'Lokalna maszyna wirtualna EVM gotowa (3 konta testowe zainicjalizowane).');
+        });
+    </script>
+</body>
+</html>
